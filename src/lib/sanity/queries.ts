@@ -1,6 +1,11 @@
 import { groq } from "next-sanity";
 import type { PhotoCategory } from "@/lib/photography";
 import { sanityClient } from "@/lib/sanity/client";
+import {
+  describeFetchFailure,
+  MISSING_CONFIG_DETAIL,
+  SanityUnavailableError,
+} from "@/lib/sanity/errors";
 import { aboutFallback, mapAboutPage } from "@/lib/sanity/map-about";
 import { mapPhotoSessions } from "@/lib/sanity/map-session";
 import { mapVideoProjects } from "@/lib/sanity/map-video";
@@ -27,8 +32,12 @@ export const photoSessionsQuery = groq`
 export async function getPhotoSessions(
   category: PhotoCategory,
 ): Promise<PhotoSession[]> {
+  /* Throws rather than returning []: an empty list means "nothing published
+     here", and a visitor should not be shown that when the truth is that the
+     content could not be reached. The gallery already renders a distinct
+     message for a failure. */
   if (!sanityClient) {
-    return [];
+    throw new SanityUnavailableError(MISSING_CONFIG_DETAIL);
   }
 
   try {
@@ -37,9 +46,9 @@ export async function getPhotoSessions(
     });
     return mapPhotoSessions(Array.isArray(docs) ? docs : []);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown error";
-    console.error(`Failed to load ${category} sessions: ${message}`);
-    return [];
+    throw new SanityUnavailableError(describeFetchFailure(error), {
+      cause: error,
+    });
   }
 }
 
@@ -115,8 +124,9 @@ export const videoProjectsQuery = groq`
 export async function getVideoProjects(
   category: VideoCategory,
 ): Promise<VideoProject[]> {
+  /* Throws for the same reason as getPhotoSessions above. */
   if (!sanityClient) {
-    return [];
+    throw new SanityUnavailableError(MISSING_CONFIG_DETAIL);
   }
 
   try {
@@ -125,8 +135,8 @@ export async function getVideoProjects(
     });
     return mapVideoProjects(Array.isArray(docs) ? docs : []);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown error";
-    console.error(`Failed to load ${category} video projects: ${message}`);
-    return [];
+    throw new SanityUnavailableError(describeFetchFailure(error), {
+      cause: error,
+    });
   }
 }
