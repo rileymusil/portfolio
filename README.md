@@ -280,56 +280,6 @@ narrowed it over time. It works for public posts today, but it is the one
 platform here that could stop working without notice. If that matters for a
 given piece, upload the video to YouTube or Vimeo as well.
 
-## Booking page
-
-`/book` lists the services, options and prices from the Square catalog, live,
-and every **Pick a time** button hands off to Square's booking flow
-(`site.squareBookingUrl` in `src/lib/site.ts`), which handles availability,
-the client's details and confirmations. Every **Book Now** button on the site
-points at `/book`.
-
-Change a service, price, description or photo in Square and the page follows
-within about five minutes, with no rebuild. What it shows:
-
-| In Square                             | On `/book`                                            |
-| ------------------------------------- | ----------------------------------------------------- |
-| Appointment services, not archived    | One card each, under each of the service's categories |
-| Category order                        | Section order                                         |
-| Variations, in Square's order         | Options, with length and price                        |
-| A lone variation named "Regular"      | Its length and price, without the name                |
-| Description (bold, lists, paragraphs) | The same, as plain text: no HTML is passed through    |
-| First item photo                      | The card's image                                      |
-
-The site is static, so it cannot hold the Square token. A small relay holds
-it instead, the same way as the thumbnail relay: `src/lib/booking-services-endpoint.ts`
-calls Square's `SearchCatalogObjects`, shapes the result with
-`src/lib/booking-services.ts`, and caches it at the edge for five minutes.
-
-**1. Get a token.** At developer.squareup.com, create an application, open
-**Credentials**, switch to **Production** and copy the access token. It is a
-full-access token for the Square account, so it only ever goes into the
-relay's secret store: never `.env`, the repository, or a GitHub variable. The
-relay only reads the catalog with it.
-
-**2. Deploy the relay**, either way:
-
-```bash
-# Vercel: api/booking-services.ts deploys as an Edge Function.
-# Add SQUARE_ACCESS_TOKEN in the project's Environment Variables first.
-vercel deploy
-
-# or Cloudflare
-npx wrangler deploy workers/booking-services.ts --name booking-services
-npx wrangler secret put SQUARE_ACCESS_TOKEN --name booking-services
-```
-
-**3. Point the site at it.** Set the repository variable
-`NEXT_PUBLIC_BOOKING_SERVICES_API` to the deployed URL (ending
-`/api/booking-services` on Vercel), and re-run the Pages workflow.
-
-Until it is set, or whenever the relay cannot reach Square, `/book` shows a
-single **Open booking** button to Square's own page, so booking never breaks.
-
 ## Search and social metadata
 
 Every page ships a canonical URL, Open Graph and Twitter card tags, and
@@ -376,7 +326,6 @@ The app is statically exported (`output: "export"`) so it can be hosted on GitHu
 3. Optional repository variables:
    - `NEXT_PUBLIC_SITE_URL` — canonical URL, e.g. `https://rileymusil.com`
    - `NEXT_PUBLIC_BASE_PATH` — repo name only if this is a project site (`https://org.github.io/repo`). Leave empty for a custom domain or `username.github.io` site.
-   - `NEXT_PUBLIC_BOOKING_SERVICES_API` — the booking relay's URL, see [Booking page](#booking-page). Leave unset and `/book` links straight to Square.
    - `NEXT_PUBLIC_GA_MEASUREMENT_ID` — Google Analytics 4 measurement ID, e.g. `G-ABC1234567`. Leave unset to ship without analytics.
 4. Push to `main` (or run the **Deploy to GitHub Pages** workflow). Custom domain is `public/CNAME`.
 

@@ -11,10 +11,7 @@ export interface SiteConfig {
   phoneDisplay: string;
   phoneHref: string;
   location: string;
-  /** The site's own booking page, which lists services and hands off to Square. */
   bookNowUrl: string;
-  /** Square's hosted booking flow, where a time is actually picked. */
-  squareBookingUrl: string;
   linkedinUrl: string;
   instagramUrl: string;
   discordName: string;
@@ -31,9 +28,7 @@ export const site = {
   phoneDisplay: "(832) 303-3162",
   phoneHref: "tel:+18323033162",
   location: "Houston, TX",
-  bookNowUrl: "/book",
-  squareBookingUrl:
-    "https://square.site/book/LB80TTX915HJ9/riley-musil-freelance",
+  bookNowUrl: "https://square.site/book/LB80TTX915HJ9/riley-musil-freelance",
   linkedinUrl: "https://www.linkedin.com/in/riley-musil-402786332",
   instagramUrl: "https://instagram.com/rileymusil",
   discordName: "HTX │ Filmmakers Lounge",
