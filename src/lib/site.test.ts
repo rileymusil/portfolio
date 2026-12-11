@@ -8,7 +8,10 @@ describe("site content", () => {
     expect(site.phoneDisplay).toBe("(832) 303-3162");
     expect(site.phoneHref).toBe("tel:+18323033162");
     expect(site.location).toBe("Houston, TX");
-    expect(site.bookNowUrl).toBe("http://rileymusil.square.site/");
+    expect(site.bookNowUrl).toBe("/book");
+    expect(site.squareBookingUrl).toBe(
+      "https://square.site/book/LB80TTX915HJ9/riley-musil-freelance",
+    );
   });
 
   it("exposes the primary navigation in order", () => {
