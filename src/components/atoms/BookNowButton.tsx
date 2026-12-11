@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -8,14 +7,14 @@ interface BookNowButtonProps {
 
 export function BookNowButton({ className }: BookNowButtonProps) {
   return (
-    <Link
+    <a
       href={site.bookNowUrl}
       className={cn(
-        "border-primary text-primary hover:bg-primary hover:text-primary-foreground inline-flex items-center justify-center rounded-full border-2 bg-white px-7 py-3 font-semibold transition hover:-translate-y-0.5 hover:shadow-lg",
+        "inline-flex items-center justify-center rounded-full border-2 border-primary bg-white px-7 py-3 font-semibold text-primary transition hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground hover:shadow-lg",
         className,
       )}
     >
       Book Now
-    </Link>
+    </a>
   );
 }
