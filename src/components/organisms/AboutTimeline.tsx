@@ -29,11 +29,7 @@ export function AboutTimeline({ items }: AboutTimelineProps) {
   return (
     <FadeIn>
       <section aria-labelledby="timeline">
-        <EditorialHeading
-          id="timeline"
-          eyebrow="Timeline"
-          title="The road so far"
-        />
+        <EditorialHeading id="timeline" title="Experience" />
         <ol className="relative border-l border-[#d8dde2] md:ml-[180px]">
           {items.map((item) => {
             const { label, icon: Icon } = TYPES[item.type];

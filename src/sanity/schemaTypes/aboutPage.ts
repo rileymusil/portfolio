@@ -26,7 +26,7 @@ export const aboutPageType = defineType({
       title: "Banner heading",
       type: "string",
       group: "hero",
-      description: "The small label above your name at the top of the page.",
+      description: "Not currently shown on the page.",
       initialValue: "About Me",
       validation: (rule) => rule.required(),
     }),
@@ -350,7 +350,7 @@ export const aboutPageType = defineType({
       type: "array",
       group: "photos",
       description:
-        "The first photo is shown large with the next two stacked beside it. Large photos are resized on upload.",
+        "Only the first photo is shown, beside the About text. Large photos are resized on upload.",
       of: [
         defineArrayMember({
           type: "image",

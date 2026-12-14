@@ -2,7 +2,7 @@ import { Eyebrow } from "@/components/atoms/Eyebrow";
 import { cn } from "@/lib/utils";
 
 interface EditorialHeadingProps {
-  eyebrow: string;
+  eyebrow?: string;
   title: React.ReactNode;
   id?: string;
   className?: string;
@@ -17,8 +17,8 @@ export function EditorialHeading({
   tone = "dark",
 }: EditorialHeadingProps) {
   return (
-    <div className={cn("mb-10", className)}>
-      <Eyebrow tone={tone}>{eyebrow}</Eyebrow>
+    <div className={cn("mb-8", className)}>
+      {eyebrow ? <Eyebrow tone={tone}>{eyebrow}</Eyebrow> : null}
       <h2
         id={id}
         className={cn(

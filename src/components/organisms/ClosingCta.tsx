@@ -11,9 +11,6 @@ export function ClosingCta({ headline, text }: ClosingCtaProps) {
       aria-labelledby="work-together"
       className="bg-brand-navy px-[5%] py-20 text-center text-white md:py-28"
     >
-      <p className="mb-4 text-[0.72rem] font-semibold tracking-[0.25em] text-[#d9c39b] uppercase">
-        Now booking
-      </p>
       <h2
         id="work-together"
         className="font-serif text-[2.4rem] leading-tight font-bold md:text-[3.4rem]"

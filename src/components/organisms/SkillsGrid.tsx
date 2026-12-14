@@ -14,11 +14,7 @@ export function SkillsGrid({ groups }: SkillsGridProps) {
   return (
     <FadeIn>
       <section aria-labelledby="toolkit">
-        <EditorialHeading
-          id="toolkit"
-          eyebrow="Toolkit"
-          title="Skills & tools"
-        />
+        <EditorialHeading id="toolkit" title="Skills & tools" />
         <div className="grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {groups.map((group) => (
             <div key={group.title} className="border-primary border-t pt-5">
