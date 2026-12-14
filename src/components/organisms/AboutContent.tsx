@@ -1,15 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AboutHero } from "@/components/organisms/AboutHero";
 import { AboutIntro } from "@/components/organisms/AboutIntro";
-import { EducationCard } from "@/components/organisms/EducationCard";
-import { ExperienceTimeline } from "@/components/organisms/ExperienceTimeline";
+import { AboutTimeline } from "@/components/organisms/AboutTimeline";
+import { ClosingCta } from "@/components/organisms/ClosingCta";
+import { ExhibitSpotlight } from "@/components/organisms/ExhibitSpotlight";
+import { FeaturedStrip } from "@/components/organisms/FeaturedStrip";
 import { FieldPhotos } from "@/components/organisms/FieldPhotos";
-import { PageBanner } from "@/components/organisms/PageBanner";
-import { PersonalCards } from "@/components/organisms/PersonalCards";
+import { PressRecognition } from "@/components/organisms/PressRecognition";
 import { SkillsGrid } from "@/components/organisms/SkillsGrid";
+import { StatsRow } from "@/components/organisms/StatsRow";
+import { buildTimeline } from "@/lib/about-timeline";
 import { getAboutPage } from "@/lib/sanity/queries";
 import type { AboutPage } from "@/lib/sanity/types";
+
+const SPOTLIGHT_ID = "exhibit";
 
 interface AboutContentProps {
   initial: AboutPage;
@@ -50,21 +56,36 @@ export function AboutContent({ initial }: AboutContentProps) {
     };
   }, [initial]);
 
+  const featured = about.press.find((item) => item.featured) ?? null;
+  const timeline = buildTimeline(about);
+
   return (
     <>
-      <PageBanner title={about.bannerTitle} subtitle={about.bannerSubtitle} />
-      <div className="mx-auto flex max-w-[1100px] flex-col gap-16 px-[5%] py-12 md:gap-20 md:py-16">
+      <AboutHero
+        eyebrow={about.bannerTitle}
+        subtitle={about.bannerSubtitle}
+        role={about.role}
+        heroImage={about.heroImage}
+        headshot={about.headshot}
+      />
+      <FeaturedStrip item={featured} spotlightId={SPOTLIGHT_ID} />
+      <div className="mx-auto flex max-w-[1100px] flex-col gap-20 px-[5%] py-14 md:gap-28 md:py-20">
+        <StatsRow stats={about.stats} />
         <AboutIntro
-          headshot={about.headshot}
-          role={about.role}
           intro={about.intro}
+          pullQuote={about.pullQuote}
+          role={about.role}
+          education={about.education}
+          hobbies={about.hobbies}
+          headshot={about.heroImage ? about.headshot : null}
         />
-        <SkillsGrid groups={about.skillGroups} />
-        <ExperienceTimeline items={about.experience} />
+        <ExhibitSpotlight exhibit={about.exhibit} id={SPOTLIGHT_ID} />
         <FieldPhotos photos={about.fieldPhotos} />
-        <EducationCard education={about.education} />
-        <PersonalCards honors={about.honors} hobbies={about.hobbies} />
+        <SkillsGrid groups={about.skillGroups} />
+        <AboutTimeline items={timeline} />
+        <PressRecognition press={about.press} honors={about.honors} />
       </div>
+      <ClosingCta headline={about.closingHeadline} text={about.closingText} />
     </>
   );
 }

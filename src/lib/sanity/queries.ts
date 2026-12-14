@@ -48,22 +48,46 @@ export const aboutPageQuery = groq`
     bannerTitle,
     bannerSubtitle,
     role,
+    "heroImage": heroImage {
+      "url": asset->url,
+      "alt": alt,
+      "lqip": asset->metadata.lqip
+    },
     "headshot": headshot {
       "url": asset->url,
       "alt": alt,
       "lqip": asset->metadata.lqip
     },
     intro,
+    pullQuote,
+    stats[] { value, label },
+    press[] { outlet, headline, date, url, summary, featured },
+    "exhibit": exhibit {
+      title,
+      medium,
+      venue,
+      location,
+      story,
+      articleUrl,
+      "image": image {
+        "url": asset->url,
+        "alt": alt,
+        "lqip": asset->metadata.lqip
+      }
+    },
     skillGroups[] { title, tags },
     experience[] { role, organization, dates, bullets },
+    milestones[] { date, title, organization, type, bullets },
     "fieldPhotos": fieldPhotos[] {
       "url": asset->url,
       "alt": alt,
       "lqip": asset->metadata.lqip
     },
-    education { title, school },
+    education { title, school, dates },
     honors,
-    hobbies
+    hobbies,
+    closingHeadline,
+    closingText
   }
 `;
 

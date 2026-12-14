@@ -53,18 +53,64 @@ export interface AboutExperienceItem {
   bullets: string[];
 }
 
+export type AboutTimelineType = "work" | "education" | "exhibit" | "honor";
+
+export interface AboutTimelineItem {
+  /** What the visitor reads, e.g. "Dec 2026" or "Sept 2023 - Present". */
+  dates: string;
+  title: string;
+  organization: string;
+  type: AboutTimelineType;
+  bullets: string[];
+}
+
+export interface AboutStat {
+  value: string;
+  label: string;
+}
+
+export interface AboutPressItem {
+  outlet: string;
+  headline: string;
+  /** ISO date (YYYY-MM-DD) or empty. */
+  date: string;
+  url: string;
+  summary: string;
+  featured: boolean;
+}
+
+export interface AboutExhibit {
+  /** Null until the exhibited photo is uploaded; the page shows a framed placeholder. */
+  image: AboutImage | null;
+  title: string;
+  medium: string;
+  venue: string;
+  location: string;
+  story: string;
+  articleUrl: string;
+}
+
 export interface AboutPage {
   bannerTitle: string;
   bannerSubtitle: string;
   role: string;
+  /** Optional wide photo; without one the hero uses the headshot as a portrait. */
+  heroImage: AboutImage | null;
   headshot: AboutImage;
   intro: PortableTextBlock[];
+  pullQuote: string;
+  stats: AboutStat[];
+  press: AboutPressItem[];
+  exhibit: AboutExhibit;
   skillGroups: AboutSkillGroup[];
   experience: AboutExperienceItem[];
+  milestones: AboutTimelineItem[];
   fieldPhotos: AboutImage[];
-  education: { title: string; school: string };
+  education: { title: string; school: string; dates: string };
   honors: string[];
   hobbies: string[];
+  closingHeadline: string;
+  closingText: string;
 }
 
 export interface VideoStill {

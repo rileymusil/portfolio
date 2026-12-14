@@ -31,7 +31,10 @@ describe("mapAboutPage", () => {
   it("maps images and drops entries with no asset", () => {
     const about = mapAboutPage({
       fieldPhotos: [
-        { url: "https://cdn.sanity.io/images/p/production/a.jpg", alt: "On set" },
+        {
+          url: "https://cdn.sanity.io/images/p/production/a.jpg",
+          alt: "On set",
+        },
         { alt: "no asset yet" },
       ],
     });
@@ -44,7 +47,12 @@ describe("mapAboutPage", () => {
   it("keeps only experience entries that have a role", () => {
     const about = mapAboutPage({
       experience: [
-        { role: "Editor", organization: "Acme", dates: "2024", bullets: ["Cut"] },
+        {
+          role: "Editor",
+          organization: "Acme",
+          dates: "2024",
+          bullets: ["Cut"],
+        },
         { organization: "No role" },
       ],
     });
@@ -52,5 +60,74 @@ describe("mapAboutPage", () => {
     expect(about.experience).toEqual([
       { role: "Editor", organization: "Acme", dates: "2024", bullets: ["Cut"] },
     ]);
+  });
+});
+
+describe("mapAboutPage new sections", () => {
+  it("falls back to the Community Impact feature and an exhibit placeholder", () => {
+    const about = mapAboutPage({ bannerTitle: "About Me" });
+
+    expect(about.press[0]?.outlet).toBe("Community Impact");
+    expect(about.press[0]?.featured).toBe(true);
+    expect(about.exhibit.image).toBeNull();
+    expect(about.exhibit.venue).toBe("Caney Pines Convention Center");
+    expect(about.milestones[0]?.type).toBe("exhibit");
+    expect(about.heroImage).toBeNull();
+  });
+
+  it("derives stats from the Sanity experience when none are entered", () => {
+    const about = mapAboutPage({
+      experience: [
+        { role: "Editor", organization: "Acme", dates: "Jan 2019 - Present" },
+      ],
+    });
+
+    expect(about.stats[0]).toEqual({
+      value: "2019",
+      label: "Behind the camera since",
+    });
+  });
+
+  it("uses entered stats, press, milestones and exhibit when present", () => {
+    const about = mapAboutPage({
+      stats: [
+        { value: "120+", label: "Events covered" },
+        { label: "no value" },
+      ],
+      press: [
+        {
+          outlet: "Paper",
+          headline: "Story",
+          date: "2027-01-05",
+          featured: true,
+        },
+        { outlet: "No headline" },
+      ],
+      milestones: [{ title: "Award", date: "2027-02-01", type: "honor" }],
+      exhibit: {
+        title: "Morning Fog",
+        image: { url: "https://cdn.sanity.io/images/p/production/b.jpg" },
+      },
+    });
+
+    expect(about.stats).toEqual([{ value: "120+", label: "Events covered" }]);
+    expect(about.press).toHaveLength(1);
+    expect(about.press[0]).toMatchObject({
+      outlet: "Paper",
+      featured: true,
+      url: "",
+    });
+    expect(about.milestones).toEqual([
+      {
+        title: "Award",
+        dates: "Feb 2027",
+        organization: "",
+        type: "honor",
+        bullets: [],
+      },
+    ]);
+    expect(about.exhibit.title).toBe("Morning Fog");
+    expect(about.exhibit.image?.url).toContain("w=1600");
+    expect(about.exhibit.venue).toBe("Caney Pines Convention Center");
   });
 });

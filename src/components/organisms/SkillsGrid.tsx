@@ -1,7 +1,5 @@
+import { EditorialHeading } from "@/components/atoms/EditorialHeading";
 import { FadeIn } from "@/components/atoms/FadeIn";
-import { SectionLabel } from "@/components/atoms/SectionLabel";
-import { SkillTag } from "@/components/atoms/SkillTag";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { AboutSkillGroup } from "@/lib/sanity/types";
 
 interface SkillsGridProps {
@@ -14,26 +12,30 @@ export function SkillsGrid({ groups }: SkillsGridProps) {
   }
 
   return (
-    <FadeIn delay={0.1}>
-      <section>
-        <SectionLabel>Skills &amp; Tools</SectionLabel>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <FadeIn>
+      <section aria-labelledby="toolkit">
+        <EditorialHeading
+          id="toolkit"
+          eyebrow="Toolkit"
+          title="Skills & tools"
+        />
+        <div className="grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {groups.map((group) => (
-            <Card
-              key={group.title}
-              className="rounded-[10px] border-0 border-t-[3px] border-t-brand-mid py-0 shadow-[0_3px_14px_rgba(0,0,0,0.07)]"
-            >
-              <CardHeader className="px-6 pt-6">
-                <CardTitle className="font-serif text-[0.85rem] tracking-[1.2px] text-primary uppercase">
-                  {group.title}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="flex flex-wrap gap-1.5 px-6 pb-6">
+            <div key={group.title} className="border-primary border-t pt-5">
+              <h3 className="text-primary mb-4 text-[0.75rem] font-semibold tracking-[0.18em] uppercase">
+                {group.title}
+              </h3>
+              <ul className="flex flex-wrap gap-2">
                 {group.tags.map((tag) => (
-                  <SkillTag key={tag}>{tag}</SkillTag>
+                  <li
+                    key={tag}
+                    className="rounded-full border border-[#dce1e5] px-3 py-1 text-[0.82rem] text-[#555]"
+                  >
+                    {tag}
+                  </li>
                 ))}
-              </CardContent>
-            </Card>
+              </ul>
+            </div>
           ))}
         </div>
       </section>
