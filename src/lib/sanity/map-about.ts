@@ -2,6 +2,7 @@ import type { PortableTextBlock } from "@portabletext/types";
 import {
   aboutCopy,
   exhibitFallback,
+  exhibitPhotosFallback,
   experience,
   milestonesFallback,
   pressFallback,
@@ -62,7 +63,7 @@ export const aboutFallback: AboutPage = {
   pullQuote: aboutCopy.pullQuote,
   stats: deriveStats(experience),
   press: pressFallback,
-  exhibit: { ...exhibitFallback, image: null },
+  exhibit: { ...exhibitFallback, photos: exhibitPhotosFallback },
   skillGroups,
   experience,
   milestones: milestonesFallback,
@@ -205,14 +206,18 @@ function toMilestones(value: unknown): AboutTimelineItem[] {
 
 function toExhibit(value: unknown): AboutExhibit {
   const doc = isRecord(value) ? value : {};
+  const photos = Array.isArray(doc.photos)
+    ? doc.photos.flatMap((photo) => {
+        const image = toImage(
+          photo,
+          "Riley Musil's photographs on display at Caney Pines Convention Center",
+          "lightbox",
+        );
+        return image ? [image] : [];
+      })
+    : [];
   return {
-    image: toImage(
-      doc.image,
-      "Riley Musil's photograph on display at Caney Pines Convention Center",
-      "lightbox",
-    ),
-    title: asString(doc.title) ?? exhibitFallback.title,
-    medium: asString(doc.medium) ?? exhibitFallback.medium,
+    photos: photos.length ? photos : exhibitPhotosFallback,
     venue: asString(doc.venue) ?? exhibitFallback.venue,
     location: asString(doc.location) ?? exhibitFallback.location,
     story: asString(doc.story) ?? exhibitFallback.story,

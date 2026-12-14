@@ -63,13 +63,11 @@ export const aboutPageQuery = groq`
     stats[] { value, label },
     press[] { outlet, headline, date, url, summary, featured },
     "exhibit": exhibit {
-      title,
-      medium,
       venue,
       location,
       story,
       articleUrl,
-      "image": image {
+      "photos": photos[] {
         "url": asset->url,
         "alt": alt,
         "lqip": asset->metadata.lqip

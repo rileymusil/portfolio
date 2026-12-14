@@ -152,6 +152,6 @@ export function deriveStats(experience: AboutExperienceItem[]): AboutStat[] {
   if (current) {
     stats.push({ value: String(current), label: "Current creative roles" });
   }
-  stats.push({ value: "1", label: "Permanent exhibit" });
+  stats.push({ value: "3", label: "Photos on permanent display" });
   return stats;
 }
