@@ -18,11 +18,7 @@ export function FieldPhotos({ photos }: FieldPhotosProps) {
   return (
     <FadeIn>
       <section aria-labelledby="in-the-field">
-        <EditorialHeading
-          id="in-the-field"
-          eyebrow="In the Field"
-          title="Where the work happens"
-        />
+        <EditorialHeading id="in-the-field" title="In the field" />
         <div className="grid gap-4 md:grid-cols-3 md:grid-rows-2">
           {photos.map((photo, index) => (
             <div

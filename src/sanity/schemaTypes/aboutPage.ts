@@ -26,7 +26,7 @@ export const aboutPageType = defineType({
       title: "Banner heading",
       type: "string",
       group: "hero",
-      description: "The small label above your name at the top of the page.",
+      description: "Not currently shown on the page.",
       initialValue: "About Me",
       validation: (rule) => rule.required(),
     }),

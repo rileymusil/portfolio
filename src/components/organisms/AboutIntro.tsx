@@ -36,11 +36,7 @@ export function AboutIntro({
         className="grid gap-12 md:grid-cols-[1.4fr_1fr] md:gap-16"
       >
         <div>
-          <EditorialHeading
-            id="who-i-am"
-            eyebrow="Who I Am"
-            title="Behind the camera"
-          />
+          <EditorialHeading id="who-i-am" title="About" />
           <PortableDescription
             value={intro}
             className="[&_a]:text-primary [&>p:first-child]:text-primary text-[1.05rem] [&_a]:underline [&_p]:mb-5 [&_p]:leading-[1.85] [&_p]:text-[#4a4a4a] [&>p:first-child]:font-serif [&>p:first-child]:text-[1.3rem] [&>p:first-child]:leading-[1.6]"

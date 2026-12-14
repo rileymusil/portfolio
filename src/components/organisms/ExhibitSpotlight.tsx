@@ -36,7 +36,6 @@ export function ExhibitSpotlight({ exhibit, id }: ExhibitSpotlightProps) {
       <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24">
         <EditorialHeading
           id={`${id}-title`}
-          eyebrow="Exhibit"
           title={
             <>
               On permanent display at{" "}

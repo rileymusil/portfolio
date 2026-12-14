@@ -62,7 +62,6 @@ export function AboutContent({ initial }: AboutContentProps) {
   return (
     <>
       <AboutHero
-        eyebrow={about.bannerTitle}
         subtitle={about.bannerSubtitle}
         role={about.role}
         heroImage={about.heroImage}

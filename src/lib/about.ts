@@ -89,17 +89,9 @@ export const exhibitFallback = {
   articleUrl: caneyPinesArticleUrl,
 };
 
-export const milestonesFallback: TimelineItem[] = [
-  {
-    dates: "Dec 2026",
-    title: "Work selected for permanent display",
-    organization: "Caney Pines Convention Center",
-    type: "exhibit",
-    bullets: [
-      "One of 52 photographs chosen from 118 submissions by local photographers",
-    ],
-  },
-];
+/* Milestones (awards, exhibits) are added in Sanity. The Caney Pines exhibit
+   already has its own spotlight, so it is not repeated on the timeline. */
+export const milestonesFallback: TimelineItem[] = [];
 
 export const skillGroups: SkillGroup[] = [
   {

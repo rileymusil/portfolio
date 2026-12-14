@@ -71,7 +71,7 @@ describe("mapAboutPage new sections", () => {
     expect(about.press[0]?.featured).toBe(true);
     expect(about.exhibit.image).toBeNull();
     expect(about.exhibit.venue).toBe("Caney Pines Convention Center");
-    expect(about.milestones[0]?.type).toBe("exhibit");
+    expect(about.milestones).toEqual([]);
     expect(about.heroImage).toBeNull();
   });
 

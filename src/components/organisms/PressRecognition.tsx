@@ -17,11 +17,7 @@ export function PressRecognition({ press, honors }: PressRecognitionProps) {
   return (
     <FadeIn>
       <section aria-labelledby="press">
-        <EditorialHeading
-          id="press"
-          eyebrow="Press & Recognition"
-          title="In the news"
-        />
+        <EditorialHeading id="press" title="Press" />
         <div className="grid gap-12 lg:grid-cols-[1.6fr_1fr]">
           <ul className="divide-border border-border divide-y border-y">
             {press.map((item) => {

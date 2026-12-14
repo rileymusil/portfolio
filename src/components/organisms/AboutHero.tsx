@@ -4,14 +4,12 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import Image from "next/image";
 import { useRef } from "react";
-import { Eyebrow } from "@/components/atoms/Eyebrow";
 import type { AboutImage } from "@/lib/sanity/types";
 import { site } from "@/lib/site";
 
 gsap.registerPlugin(useGSAP);
 
 interface AboutHeroProps {
-  eyebrow: string;
   subtitle: string;
   role: string;
   heroImage: AboutImage | null;
@@ -28,7 +26,6 @@ function blur(image: AboutImage) {
    behind the name. Without one, the headshot stands as a tall portrait beside
    the name, so the page never stretches a small photo across the screen. */
 export function AboutHero({
-  eyebrow,
   subtitle,
   role,
   heroImage,
@@ -56,9 +53,6 @@ export function AboutHero({
 
   const text = (
     <div className="relative z-10 max-w-[640px]">
-      <div data-hero-item>
-        <Eyebrow tone="light">{eyebrow}</Eyebrow>
-      </div>
       <h1
         data-hero-item
         className="font-serif text-[3.2rem] leading-[0.95] font-bold tracking-tight text-white sm:text-[4.5rem] lg:text-[5.75rem]"
@@ -127,12 +121,6 @@ export function AboutHero({
           />
         </div>
       </div>
-      <span
-        className="pointer-events-none absolute top-10 right-[4%] hidden font-serif text-[9rem] leading-none font-bold text-white/[0.04] lg:block"
-        aria-hidden="true"
-      >
-        RM
-      </span>
     </section>
   );
 }
