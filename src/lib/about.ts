@@ -79,13 +79,24 @@ export const pressFallback: PressItem[] = [
   },
 ];
 
+/* Riley's photos of the installed work. They live in /public so the page shows
+   them even before they are uploaded to Sanity. */
+export const exhibitPhotosFallback = [
+  {
+    url: "/exhibit/caney-pines-lake-triptych.jpg",
+    alt: "Riley Musil beside his three-panel black-and-white lake photograph at Caney Pines Convention Center",
+  },
+  {
+    url: "/exhibit/caney-pines-river-landscapes.jpg",
+    alt: "Riley Musil between his two large black-and-white river landscapes at Caney Pines Convention Center",
+  },
+];
+
 export const exhibitFallback = {
-  title: "Selected Work",
-  medium: "Black-and-white photograph, 2026",
   venue: "Caney Pines Convention Center",
   location: "New Caney, TX",
   story:
-    "Chosen from 118 community submissions, this is one of 52 black-and-white photographs selected to hang permanently in the Caney Pines Convention Center, which opened December 12, 2026. The collection celebrates the landscapes and wildlife of East Montgomery County.",
+    "Three of my black-and-white landscape photographs are on permanent display at the Caney Pines Convention Center in New Caney, which opened December 12, 2026. They were among 52 photos chosen from 118 submissions by local photographers.",
   articleUrl: caneyPinesArticleUrl,
 };
 

@@ -80,10 +80,7 @@ export interface AboutPressItem {
 }
 
 export interface AboutExhibit {
-  /** Null until the exhibited photo is uploaded; the page shows a framed placeholder. */
-  image: AboutImage | null;
-  title: string;
-  medium: string;
+  photos: AboutImage[];
   venue: string;
   location: string;
   story: string;

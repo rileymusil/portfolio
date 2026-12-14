@@ -64,12 +64,14 @@ describe("mapAboutPage", () => {
 });
 
 describe("mapAboutPage new sections", () => {
-  it("falls back to the Community Impact feature and an exhibit placeholder", () => {
+  it("falls back to the Community Impact feature and the bundled exhibit photos", () => {
     const about = mapAboutPage({ bannerTitle: "About Me" });
 
     expect(about.press[0]?.outlet).toBe("Community Impact");
     expect(about.press[0]?.featured).toBe(true);
-    expect(about.exhibit.image).toBeNull();
+    expect(about.exhibit.photos[0]?.url).toBe(
+      "/exhibit/caney-pines-lake-triptych.jpg",
+    );
     expect(about.exhibit.venue).toBe("Caney Pines Convention Center");
     expect(about.milestones).toEqual([]);
     expect(about.heroImage).toBeNull();
@@ -105,8 +107,11 @@ describe("mapAboutPage new sections", () => {
       ],
       milestones: [{ title: "Award", date: "2027-02-01", type: "honor" }],
       exhibit: {
-        title: "Morning Fog",
-        image: { url: "https://cdn.sanity.io/images/p/production/b.jpg" },
+        story: "My photos",
+        photos: [
+          { url: "https://cdn.sanity.io/images/p/production/b.jpg" },
+          { alt: "no asset" },
+        ],
       },
     });
 
@@ -126,8 +131,9 @@ describe("mapAboutPage new sections", () => {
         bullets: [],
       },
     ]);
-    expect(about.exhibit.title).toBe("Morning Fog");
-    expect(about.exhibit.image?.url).toContain("w=1600");
+    expect(about.exhibit.story).toBe("My photos");
+    expect(about.exhibit.photos).toHaveLength(1);
+    expect(about.exhibit.photos[0]?.url).toContain("w=1600");
     expect(about.exhibit.venue).toBe("Caney Pines Convention Center");
   });
 });

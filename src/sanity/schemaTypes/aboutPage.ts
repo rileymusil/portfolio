@@ -151,34 +151,33 @@ export const aboutPageType = defineType({
       type: "object",
       group: "press",
       description:
-        "The photo on permanent display. Until a photo is added, the page shows a framed placeholder.",
+        "Your work on permanent display. Leave the photos empty to use the two install photos that ship with the site.",
       fields: [
         defineField({
-          name: "image",
-          title: "Exhibited photo",
-          type: "image",
-          options: { hotspot: true },
-          components: { input: CompressedImageInput },
-          fields: [
-            defineField({ name: "alt", title: "Alt text", type: "string" }),
+          name: "photos",
+          title: "Photos",
+          type: "array",
+          description:
+            "Shown side by side. Large photos are resized on upload.",
+          of: [
+            defineArrayMember({
+              type: "image",
+              options: { hotspot: true },
+              components: { input: CompressedImageInput },
+              fields: [
+                defineField({ name: "alt", title: "Alt text", type: "string" }),
+              ],
+            }),
           ],
-        }),
-        defineField({ name: "title", title: "Photo title", type: "string" }),
-        defineField({
-          name: "medium",
-          title: "Medium line",
-          type: "string",
-          description: "e.g. Black-and-white photograph, 2026",
         }),
         defineField({ name: "venue", title: "Venue", type: "string" }),
         defineField({ name: "location", title: "Location", type: "string" }),
         defineField({
           name: "story",
-          title: "The story",
+          title: "Text",
           type: "text",
           rows: 4,
-          description:
-            "Two or three sentences about where and how you took it.",
+          description: "A sentence or two shown beside the photos.",
         }),
         defineField({ name: "articleUrl", title: "Article link", type: "url" }),
       ],

@@ -90,7 +90,7 @@ describe("deriveStats", () => {
       { value: "2021", label: "Behind the camera since" },
       { value: "2", label: "Organizations I've created for" },
       { value: "2", label: "Current creative roles" },
-      { value: "1", label: "Permanent exhibit" },
+      { value: "3", label: "Photos on permanent display" },
     ]);
   });
 });
