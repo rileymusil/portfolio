@@ -350,7 +350,7 @@ export const aboutPageType = defineType({
       type: "array",
       group: "photos",
       description:
-        "The first photo is shown large with the next two stacked beside it. Large photos are resized on upload.",
+        "Only the first photo is shown, beside the About text. Large photos are resized on upload.",
       of: [
         defineArrayMember({
           type: "image",

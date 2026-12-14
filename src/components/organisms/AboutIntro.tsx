@@ -11,8 +11,8 @@ interface AboutIntroProps {
   role: string;
   education: AboutPage["education"];
   hobbies: string[];
-  /** Shown here only when the hero uses a wide photo instead of the headshot. */
-  headshot: AboutImage | null;
+  /** The first field photo, or the headshot when the hero uses a wide photo. */
+  photo: AboutImage | null;
 }
 
 export function AboutIntro({
@@ -21,7 +21,7 @@ export function AboutIntro({
   role,
   education,
   hobbies,
-  headshot,
+  photo,
 }: AboutIntroProps) {
   const facts = [
     { label: "Based in", value: site.location },
@@ -60,16 +60,16 @@ export function AboutIntro({
         </div>
 
         <div className="flex flex-col gap-10 md:pt-[6.5rem]">
-          {headshot ? (
-            <div className="relative aspect-[4/5] w-full max-w-[320px] overflow-hidden rounded-[6px] bg-[#e8ecef]">
+          {photo ? (
+            <div className="relative aspect-[5/4] w-full overflow-hidden rounded-[6px] bg-[#e8ecef]">
               <Image
-                src={headshot.url}
-                alt={headshot.alt || site.name}
+                src={photo.url}
+                alt={photo.alt || site.name}
                 fill
                 className="object-cover"
-                sizes="320px"
-                {...(headshot.lqip
-                  ? { placeholder: "blur" as const, blurDataURL: headshot.lqip }
+                sizes="(max-width: 768px) 90vw, 400px"
+                {...(photo.lqip
+                  ? { placeholder: "blur" as const, blurDataURL: photo.lqip }
                   : {})}
               />
             </div>

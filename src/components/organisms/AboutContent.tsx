@@ -7,7 +7,6 @@ import { AboutTimeline } from "@/components/organisms/AboutTimeline";
 import { ClosingCta } from "@/components/organisms/ClosingCta";
 import { ExhibitSpotlight } from "@/components/organisms/ExhibitSpotlight";
 import { FeaturedStrip } from "@/components/organisms/FeaturedStrip";
-import { FieldPhotos } from "@/components/organisms/FieldPhotos";
 import { PressRecognition } from "@/components/organisms/PressRecognition";
 import { SkillsGrid } from "@/components/organisms/SkillsGrid";
 import { StatsRow } from "@/components/organisms/StatsRow";
@@ -76,10 +75,11 @@ export function AboutContent({ initial }: AboutContentProps) {
           role={about.role}
           education={about.education}
           hobbies={about.hobbies}
-          headshot={about.heroImage ? about.headshot : null}
+          photo={
+            about.heroImage ? about.headshot : (about.fieldPhotos[0] ?? null)
+          }
         />
         <ExhibitSpotlight exhibit={about.exhibit} id={SPOTLIGHT_ID} />
-        <FieldPhotos photos={about.fieldPhotos} />
         <SkillsGrid groups={about.skillGroups} />
         <AboutTimeline items={timeline} />
         <PressRecognition press={about.press} honors={about.honors} />
