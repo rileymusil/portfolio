@@ -13,6 +13,7 @@ const session = {
   id: "session-1",
   title: "Golden Hour",
   description: "Portraits at sunset.",
+  client: "",
   category: "portraits" as const,
   cover: {
     alt: "Cover",

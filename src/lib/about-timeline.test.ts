@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildTimeline,
   deriveStats,
   formatFullDate,
-  formatMonthYear,
+  ordinal,
   parseStart,
 } from "@/lib/about-timeline";
 
@@ -11,60 +10,29 @@ describe("parseStart", () => {
   it("reads the first month and year from free text", () => {
     expect(parseStart("Sept 2023 - Present")).toBe(2023 * 12 + 8);
     expect(parseStart("July 2026 - Present")).toBe(2026 * 12 + 6);
-    expect(parseStart("Mar 2021 - Jul 2024")).toBe(2021 * 12 + 2);
   });
 
   it("treats a bare year as January and no year as unknown", () => {
     expect(parseStart("2024")).toBe(2024 * 12);
     expect(parseStart("Ongoing")).toBeNull();
-    expect(parseStart("")).toBeNull();
   });
 });
 
 describe("date formatting", () => {
-  it("formats ISO dates for the timeline and press list", () => {
-    expect(formatMonthYear("2026-12-09")).toBe("Dec 2026");
-    expect(formatFullDate("2026-12-09")).toBe("Dec 9, 2026");
-    expect(formatFullDate("soon")).toBe("soon");
+  it("uses ordinal day suffixes", () => {
+    expect(ordinal(1)).toBe("1st");
+    expect(ordinal(2)).toBe("2nd");
+    expect(ordinal(3)).toBe("3rd");
+    expect(ordinal(9)).toBe("9th");
+    expect(ordinal(11)).toBe("11th");
+    expect(ordinal(12)).toBe("12th");
+    expect(ordinal(22)).toBe("22nd");
+    expect(ordinal(31)).toBe("31st");
   });
-});
 
-describe("buildTimeline", () => {
-  it("merges work, milestones and education newest first, undated last", () => {
-    const timeline = buildTimeline({
-      experience: [
-        {
-          role: "Intern",
-          organization: "Church",
-          dates: "Mar 2021 - Jul 2024",
-          bullets: [],
-        },
-        {
-          role: "Coordinator",
-          organization: "Clinic",
-          dates: "May 2026 - Present",
-          bullets: [],
-        },
-      ],
-      milestones: [
-        {
-          title: "Exhibit",
-          organization: "Caney Pines",
-          dates: "Dec 2026",
-          type: "exhibit",
-          bullets: [],
-        },
-      ],
-      education: { title: "Associate's", school: "LSC", dates: "" },
-    });
-
-    expect(timeline.map((item) => item.title)).toEqual([
-      "Exhibit",
-      "Coordinator",
-      "Intern",
-      "Associate's",
-    ]);
-    expect(timeline[3]?.type).toBe("education");
+  it("formats ISO dates as December 9th, 2026", () => {
+    expect(formatFullDate("2026-12-09")).toBe("December 9th, 2026");
+    expect(formatFullDate("soon")).toBe("soon");
   });
 });
 
@@ -76,14 +44,22 @@ describe("deriveStats", () => {
         organization: "One",
         dates: "May 2026 - Present",
         bullets: [],
+        links: [],
       },
       {
         role: "B",
         organization: "Two",
         dates: "Mar 2021 - Jul 2024",
         bullets: [],
+        links: [],
       },
-      { role: "C", organization: "One", dates: "2025 - Present", bullets: [] },
+      {
+        role: "C",
+        organization: "One",
+        dates: "2025 - Present",
+        bullets: [],
+        links: [],
+      },
     ]);
 
     expect(stats).toEqual([

@@ -16,12 +16,18 @@ export default defineConfig({
   plugins: [structureTool({ structure }), visionTool()],
   schema: {
     types: schemaTypes,
+    /* Keep singletons out of the global "create new document" menu. */
+    templates: (templates) =>
+      templates.filter(
+        ({ schemaType }) => !["aboutPage", "homePage"].includes(schemaType),
+      ),
   },
   document: {
-    /* The About page is a singleton reached through the structure above.
-       Hide the actions that would create or delete a second copy. */
+    /* The About page and Homepage are singletons reached through the
+       structure above. Hide the actions that would create or delete a
+       second copy. */
     actions: (prev, { schemaType }) =>
-      schemaType === "aboutPage"
+      schemaType === "aboutPage" || schemaType === "homePage"
         ? prev.filter(
             (action) =>
               !["duplicate", "delete", "unpublish"].includes(

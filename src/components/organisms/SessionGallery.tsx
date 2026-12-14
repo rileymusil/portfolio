@@ -32,7 +32,9 @@ export function SessionGallery({ sessions }: SessionGalleryProps) {
 
   const photos = activeSession?.photos ?? [];
   const lightboxPhoto =
-    lightboxIndex !== null && photos[lightboxIndex] ? photos[lightboxIndex] : null;
+    lightboxIndex !== null && photos[lightboxIndex]
+      ? photos[lightboxIndex]
+      : null;
   const sessionOpen = Boolean(activeSession);
 
   function closeLightbox(): void {
@@ -43,7 +45,9 @@ export function SessionGallery({ sessions }: SessionGalleryProps) {
     if (lightboxIndex === null || photos.length === 0) {
       return;
     }
-    setLightboxIndex((lightboxIndex + direction + photos.length) % photos.length);
+    setLightboxIndex(
+      (lightboxIndex + direction + photos.length) % photos.length,
+    );
   }
 
   useEffect(() => {
@@ -69,7 +73,9 @@ export function SessionGallery({ sessions }: SessionGalleryProps) {
       }
       if (event.key === "ArrowLeft") {
         setLightboxIndex((current) =>
-          current === null ? current : (current - 1 + photos.length) % photos.length,
+          current === null
+            ? current
+            : (current - 1 + photos.length) % photos.length,
         );
       }
       if (event.key === "ArrowRight") {
@@ -88,7 +94,8 @@ export function SessionGallery({ sessions }: SessionGalleryProps) {
     }
 
     const next = photos[(lightboxIndex + 1) % photos.length];
-    const previous = photos[(lightboxIndex - 1 + photos.length) % photos.length];
+    const previous =
+      photos[(lightboxIndex - 1 + photos.length) % photos.length];
     if (next) {
       prefetchImage(next.fullUrl);
     }
@@ -112,6 +119,7 @@ export function SessionGallery({ sessions }: SessionGalleryProps) {
           <SessionCard
             key={session.id}
             title={session.title}
+            client={session.client}
             coverUrl={session.cover.coverUrl}
             blurDataUrl={session.cover.lqip}
             photoCount={session.photos.length}
@@ -133,6 +141,11 @@ export function SessionGallery({ sessions }: SessionGalleryProps) {
             <DialogTitle className="font-serif text-[1.5rem]">
               {activeSession?.title}
             </DialogTitle>
+            {activeSession?.client ? (
+              <p className="text-muted-foreground text-sm">
+                For {activeSession.client}
+              </p>
+            ) : null}
             {activeSession?.description ? (
               <DialogDescription>{activeSession.description}</DialogDescription>
             ) : (
@@ -200,7 +213,7 @@ export function SessionGallery({ sessions }: SessionGalleryProps) {
           <button
             type="button"
             onClick={() => navigateLightbox(-1)}
-            className="relative z-1 flex size-11 shrink-0 items-center justify-center rounded-full border border-[#ddd] bg-white text-[#333] hover:bg-brand-mid hover:text-white"
+            className="hover:bg-brand-mid relative z-1 flex size-11 shrink-0 items-center justify-center rounded-full border border-[#ddd] bg-white text-[#333] hover:text-white"
             aria-label="Previous photo"
           >
             <ChevronLeft className="size-5" />
@@ -210,13 +223,13 @@ export function SessionGallery({ sessions }: SessionGalleryProps) {
               src={lightboxPhoto.fullUrl}
               alt={lightboxPhoto.alt}
               decoding="async"
-              className="relative z-1 mx-auto max-h-[84vh] min-w-0 max-w-full rounded-md object-contain shadow-2xl"
+              className="relative z-1 mx-auto max-h-[84vh] max-w-full min-w-0 rounded-md object-contain shadow-2xl"
             />
           ) : null}
           <button
             type="button"
             onClick={() => navigateLightbox(1)}
-            className="relative z-1 flex size-11 shrink-0 items-center justify-center rounded-full border border-[#ddd] bg-white text-[#333] hover:bg-brand-mid hover:text-white"
+            className="hover:bg-brand-mid relative z-1 flex size-11 shrink-0 items-center justify-center rounded-full border border-[#ddd] bg-white text-[#333] hover:text-white"
             aria-label="Next photo"
           >
             <ChevronRight className="size-5" />

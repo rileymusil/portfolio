@@ -7,6 +7,7 @@ import type {
 } from "@/lib/sanity/types";
 import { displayNumber, isVideoCategory } from "@/lib/video";
 import { parseVideoUrl } from "@/lib/video-embed";
+import { inferClient, portableTextToPlain } from "@/lib/clients";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -165,6 +166,9 @@ export function mapVideoProject(
     badges,
     description,
     stills,
+    client:
+      asString(doc.client) ??
+      inferClient(title, portableTextToPlain(doc.description)),
   };
 }
 

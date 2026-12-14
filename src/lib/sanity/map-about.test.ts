@@ -23,7 +23,7 @@ describe("mapAboutPage", () => {
     const about = mapAboutPage({ bannerTitle: "About Riley" });
 
     expect(about.bannerTitle).toBe("About Riley");
-    expect(about.skillGroups).toEqual(aboutFallback.skillGroups);
+    expect(about.chapters).toEqual(aboutFallback.chapters);
     expect(about.headshot).toEqual(aboutFallback.headshot);
     expect(about.education).toEqual(aboutFallback.education);
   });
@@ -58,7 +58,34 @@ describe("mapAboutPage", () => {
     });
 
     expect(about.experience).toEqual([
-      { role: "Editor", organization: "Acme", dates: "2024", bullets: ["Cut"] },
+      {
+        role: "Editor",
+        organization: "Acme",
+        dates: "2024",
+        bullets: ["Cut"],
+        links: [],
+      },
+    ]);
+  });
+
+  it("links a role to related work by organization unless Sanity sets links", () => {
+    const about = mapAboutPage({
+      experience: [
+        { role: "Coordinator", organization: "Wellspring Birth Center" },
+        {
+          role: "Strategist",
+          organization: "The Kosmin Media Group",
+          links: [{ label: "Reports", href: "/video/commercial/" }],
+        },
+      ],
+    });
+
+    expect(about.experience[0]?.links.map((l) => l.href)).toEqual([
+      "/video/commercial/",
+      "/photography/portraits/",
+    ]);
+    expect(about.experience[1]?.links).toEqual([
+      { label: "Reports", href: "/video/commercial/" },
     ]);
   });
 });
@@ -68,12 +95,18 @@ describe("mapAboutPage new sections", () => {
     const about = mapAboutPage({ bannerTitle: "About Me" });
 
     expect(about.press[0]?.outlet).toBe("Community Impact");
-    expect(about.press[0]?.featured).toBe(true);
+    expect(about.press[0]?.date).toBe("2026-12-09");
     expect(about.exhibit.photos[0]?.url).toBe(
       "/exhibit/caney-pines-lake-triptych.jpg",
     );
     expect(about.exhibit.venue).toBe("Caney Pines Convention Center");
-    expect(about.milestones).toEqual([]);
+    expect(about.chapters.map((c) => c.title)).toEqual([
+      "North Central Church",
+      "Lone Star College Kingwood",
+      "The Kosmin Media Group",
+      "Freelance",
+    ]);
+    expect(about.education.dates).toBe("May 2026");
     expect(about.heroImage).toBeNull();
   });
 
@@ -90,7 +123,7 @@ describe("mapAboutPage new sections", () => {
     });
   });
 
-  it("uses entered stats, press, milestones and exhibit when present", () => {
+  it("uses entered stats, press, chapters and exhibit when present", () => {
     const about = mapAboutPage({
       stats: [
         { value: "120+", label: "Events covered" },
@@ -99,13 +132,18 @@ describe("mapAboutPage new sections", () => {
       press: [
         {
           outlet: "Paper",
-          headline: "Story",
-          date: "2027-01-05",
-          featured: true,
+          headline: "Older story",
+          date: "2026-06-01",
+        },
+        {
+          outlet: "Lone Star College",
+          headline: "Newer story",
+          date: "2027-02-10",
         },
         { outlet: "No headline" },
       ],
-      milestones: [{ title: "Award", date: "2027-02-01", type: "honor" }],
+      chapters: [{ title: "Start", years: "2020" }, { years: "no title" }],
+      rightNow: { text: "Editing a wedding film" },
       exhibit: {
         story: "My photos",
         photos: [
@@ -116,21 +154,15 @@ describe("mapAboutPage new sections", () => {
     });
 
     expect(about.stats).toEqual([{ value: "120+", label: "Events covered" }]);
-    expect(about.press).toHaveLength(1);
-    expect(about.press[0]).toMatchObject({
-      outlet: "Paper",
-      featured: true,
-      url: "",
-    });
-    expect(about.milestones).toEqual([
-      {
-        title: "Award",
-        dates: "Feb 2027",
-        organization: "",
-        type: "honor",
-        bullets: [],
-      },
+    expect(about.press.map((p) => p.headline)).toEqual([
+      "Newer story",
+      "Older story",
     ]);
+    expect(about.chapters).toEqual([
+      { title: "Start", years: "2020", text: "", image: null },
+    ]);
+    expect(about.rightNow.text).toBe("Editing a wedding film");
+    expect(about.rightNow.roles.length).toBeGreaterThan(0);
     expect(about.exhibit.story).toBe("My photos");
     expect(about.exhibit.photos).toHaveLength(1);
     expect(about.exhibit.photos[0]?.url).toContain("w=1600");

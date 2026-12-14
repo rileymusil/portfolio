@@ -33,6 +33,13 @@ export const photoSessionType = defineType({
       rows: 4,
     }),
     defineField({
+      name: "client",
+      title: "Client",
+      type: "string",
+      description:
+        "Who the work was for, shown on the page. Leave empty to detect it from the title and description.",
+    }),
+    defineField({
       name: "order",
       title: "Display order",
       type: "number",

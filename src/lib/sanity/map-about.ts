@@ -1,25 +1,26 @@
 import type { PortableTextBlock } from "@portabletext/types";
 import {
   aboutCopy,
+  chaptersFallback,
   exhibitFallback,
   exhibitPhotosFallback,
   experience,
-  milestonesFallback,
   pressFallback,
-  skillGroups,
+  rightNowFallback,
+  roleLinksFor,
 } from "@/lib/about";
-import { deriveStats, formatMonthYear } from "@/lib/about-timeline";
+import { deriveStats } from "@/lib/about-timeline";
 import { sizedSanityImageUrl } from "@/lib/sanity/image";
 import type {
+  AboutChapter,
   AboutExhibit,
   AboutExperienceItem,
   AboutImage,
+  AboutLink,
   AboutPage,
   AboutPressItem,
-  AboutSkillGroup,
+  AboutRightNow,
   AboutStat,
-  AboutTimelineItem,
-  AboutTimelineType,
 } from "@/lib/sanity/types";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -37,6 +38,10 @@ function asStringList(value: unknown): string[] {
         return text ? [text] : [];
       })
     : [];
+}
+
+function records(value: unknown): Array<Record<string, unknown>> {
+  return Array.isArray(value) ? value.filter(isRecord) : [];
 }
 
 function paragraph(text: string, index: number): PortableTextBlock {
@@ -64,9 +69,9 @@ export const aboutFallback: AboutPage = {
   stats: deriveStats(experience),
   press: pressFallback,
   exhibit: { ...exhibitFallback, photos: exhibitPhotosFallback },
-  skillGroups,
+  chapters: chaptersFallback,
+  rightNow: rightNowFallback,
   experience,
-  milestones: milestonesFallback,
   fieldPhotos: aboutCopy.fieldPhotos.map((photo) => ({
     url: photo.src,
     alt: photo.alt,
@@ -78,7 +83,7 @@ export const aboutFallback: AboutPage = {
   closingText: aboutCopy.closingText,
 };
 
-function toImage(
+export function toImage(
   value: unknown,
   fallbackAlt: string,
   role: "cover" | "lightbox" = "cover",
@@ -98,124 +103,101 @@ function toImage(
   };
 }
 
-function toSkillGroups(value: unknown): AboutSkillGroup[] {
-  return Array.isArray(value)
-    ? value.flatMap((group) => {
-        if (!isRecord(group)) {
-          return [];
-        }
-        const title = asString(group.title);
-        return title ? [{ title, tags: asStringList(group.tags) }] : [];
-      })
-    : [];
+function toLinks(value: unknown): AboutLink[] {
+  return records(value).flatMap((link) => {
+    const label = asString(link.label);
+    const href = asString(link.href);
+    return label && href ? [{ label, href }] : [];
+  });
 }
 
 function toExperience(value: unknown): AboutExperienceItem[] {
-  return Array.isArray(value)
-    ? value.flatMap((item) => {
-        if (!isRecord(item)) {
-          return [];
-        }
-        const role = asString(item.role);
-        if (!role) {
-          return [];
-        }
-        return [
-          {
-            role,
-            organization: asString(item.organization) ?? "",
-            dates: asString(item.dates) ?? "",
-            bullets: asStringList(item.bullets),
-          },
-        ];
-      })
-    : [];
+  return records(value).flatMap((item) => {
+    const role = asString(item.role);
+    if (!role) {
+      return [];
+    }
+    const organization = asString(item.organization) ?? "";
+    const links = toLinks(item.links);
+    return [
+      {
+        role,
+        organization,
+        dates: asString(item.dates) ?? "",
+        bullets: asStringList(item.bullets),
+        links: links.length ? links : roleLinksFor(organization),
+      },
+    ];
+  });
 }
 
 function toStats(value: unknown): AboutStat[] {
-  return Array.isArray(value)
-    ? value.flatMap((item) => {
-        if (!isRecord(item)) {
-          return [];
-        }
-        const statValue = asString(item.value);
-        const label = asString(item.label);
-        return statValue && label ? [{ value: statValue, label }] : [];
-      })
-    : [];
+  return records(value).flatMap((item) => {
+    const statValue = asString(item.value);
+    const label = asString(item.label);
+    return statValue && label ? [{ value: statValue, label }] : [];
+  });
 }
 
+/* Newest first, so the first entry is the latest feature everywhere it shows. */
 function toPress(value: unknown): AboutPressItem[] {
-  return Array.isArray(value)
-    ? value.flatMap((item) => {
-        if (!isRecord(item)) {
-          return [];
-        }
-        const outlet = asString(item.outlet);
-        const headline = asString(item.headline);
-        if (!outlet || !headline) {
-          return [];
-        }
-        return [
-          {
-            outlet,
-            headline,
-            date: asString(item.date) ?? "",
-            url: asString(item.url) ?? "",
-            summary: asString(item.summary) ?? "",
-            featured: item.featured === true,
-          },
-        ];
-      })
-    : [];
+  return records(value)
+    .flatMap((item) => {
+      const outlet = asString(item.outlet);
+      const headline = asString(item.headline);
+      if (!outlet || !headline) {
+        return [];
+      }
+      return [
+        {
+          outlet,
+          headline,
+          date: asString(item.date) ?? "",
+          url: asString(item.url) ?? "",
+          summary: asString(item.summary) ?? "",
+          image: toImage(item.image, headline, "lightbox"),
+        },
+      ];
+    })
+    .sort((a, b) => b.date.localeCompare(a.date));
 }
 
-const TIMELINE_TYPES: AboutTimelineType[] = [
-  "work",
-  "education",
-  "exhibit",
-  "honor",
-];
+function toChapters(value: unknown): AboutChapter[] {
+  return records(value).flatMap((item) => {
+    const title = asString(item.title);
+    if (!title) {
+      return [];
+    }
+    return [
+      {
+        title,
+        years: asString(item.years) ?? "",
+        text: asString(item.text) ?? "",
+        image: toImage(item.image, title),
+      },
+    ];
+  });
+}
 
-function toMilestones(value: unknown): AboutTimelineItem[] {
-  return Array.isArray(value)
-    ? value.flatMap((item) => {
-        if (!isRecord(item)) {
-          return [];
-        }
-        const title = asString(item.title);
-        if (!title) {
-          return [];
-        }
-        const type = TIMELINE_TYPES.find(
-          (candidate) => candidate === item.type,
-        );
-        const date = asString(item.date);
-        return [
-          {
-            dates: date ? formatMonthYear(date) : "",
-            title,
-            organization: asString(item.organization) ?? "",
-            type: type ?? "honor",
-            bullets: asStringList(item.bullets),
-          },
-        ];
-      })
-    : [];
+function toRightNow(value: unknown): AboutRightNow {
+  const doc = isRecord(value) ? value : {};
+  const roles = asStringList(doc.roles);
+  return {
+    text: asString(doc.text) ?? rightNowFallback.text,
+    roles: roles.length ? roles : rightNowFallback.roles,
+  };
 }
 
 function toExhibit(value: unknown): AboutExhibit {
   const doc = isRecord(value) ? value : {};
-  const photos = Array.isArray(doc.photos)
-    ? doc.photos.flatMap((photo) => {
-        const image = toImage(
-          photo,
-          "Riley Musil's photographs on display at Caney Pines Convention Center",
-          "lightbox",
-        );
-        return image ? [image] : [];
-      })
-    : [];
+  const photos = records(doc.photos).flatMap((photo) => {
+    const image = toImage(
+      photo,
+      "Riley Musil's photographs on display at Caney Pines Convention Center",
+      "lightbox",
+    );
+    return image ? [image] : [];
+  });
   return {
     photos: photos.length ? photos : exhibitPhotosFallback,
     venue: asString(doc.venue) ?? exhibitFallback.venue,
@@ -223,6 +205,11 @@ function toExhibit(value: unknown): AboutExhibit {
     story: asString(doc.story) ?? exhibitFallback.story,
     articleUrl: asString(doc.articleUrl) ?? exhibitFallback.articleUrl,
   };
+}
+
+export function mapPress(value: unknown): AboutPressItem[] {
+  const press = toPress(value);
+  return press.length ? press : pressFallback;
 }
 
 /* Each section falls back independently: an About document that has not had its
@@ -236,27 +223,23 @@ export function mapAboutPage(doc: unknown): AboutPage {
     ? (doc.intro.filter(isRecord) as unknown as PortableTextBlock[])
     : [];
 
-  const fieldPhotos = Array.isArray(doc.fieldPhotos)
-    ? doc.fieldPhotos.flatMap((photo) => {
-        const image = toImage(photo, "Riley Musil in the field");
-        return image ? [image] : [];
-      })
-    : [];
+  const fieldPhotos = records(doc.fieldPhotos).flatMap((photo) => {
+    const image = toImage(photo, "Riley Musil in the field");
+    return image ? [image] : [];
+  });
 
-  const skills = toSkillGroups(doc.skillGroups);
   const roles = toExperience(doc.experience);
-  const honors = asStringList(doc.honors);
-  const stats = toStats(doc.stats);
-  const press = toPress(doc.press);
-  const milestones = toMilestones(doc.milestones);
   const finalRoles = roles.length ? roles : aboutFallback.experience;
+  const honors = asStringList(doc.honors);
   const hobbies = asStringList(doc.hobbies);
+  const stats = toStats(doc.stats);
+  const chapters = toChapters(doc.chapters);
   const education = isRecord(doc.education)
     ? {
         title: asString(doc.education.title) ?? aboutFallback.education.title,
         school:
           asString(doc.education.school) ?? aboutFallback.education.school,
-        dates: asString(doc.education.dates) ?? "",
+        dates: asString(doc.education.dates) ?? aboutFallback.education.dates,
       }
     : aboutFallback.education;
 
@@ -270,11 +253,11 @@ export function mapAboutPage(doc: unknown): AboutPage {
     intro: intro.length ? intro : aboutFallback.intro,
     pullQuote: asString(doc.pullQuote) ?? "",
     stats: stats.length ? stats : deriveStats(finalRoles),
-    press: press.length ? press : aboutFallback.press,
+    press: mapPress(doc.press),
     exhibit: toExhibit(doc.exhibit),
-    skillGroups: skills.length ? skills : aboutFallback.skillGroups,
+    chapters: chapters.length ? chapters : aboutFallback.chapters,
+    rightNow: toRightNow(doc.rightNow),
     experience: finalRoles,
-    milestones: milestones.length ? milestones : aboutFallback.milestones,
     fieldPhotos: fieldPhotos.length ? fieldPhotos : aboutFallback.fieldPhotos,
     education,
     honors: honors.length ? honors : aboutFallback.honors,

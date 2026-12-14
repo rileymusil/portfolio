@@ -18,6 +18,8 @@ export interface PhotoSession {
   category: PhotoCategory;
   cover: GalleryImage;
   photos: GalleryImage[];
+  /** Who the work was for. Empty when unknown. */
+  client: string;
 }
 
 export interface SanityPhotoDoc {
@@ -41,9 +43,9 @@ export interface AboutImage {
   lqip?: string;
 }
 
-export interface AboutSkillGroup {
-  title: string;
-  tags: string[];
+export interface AboutLink {
+  label: string;
+  href: string;
 }
 
 export interface AboutExperienceItem {
@@ -51,17 +53,21 @@ export interface AboutExperienceItem {
   role: string;
   organization: string;
   bullets: string[];
+  /** Pages on this site that show work from this role. */
+  links: AboutLink[];
 }
 
-export type AboutTimelineType = "work" | "education" | "exhibit" | "honor";
-
-export interface AboutTimelineItem {
-  /** What the visitor reads, e.g. "Dec 2026" or "Sept 2023 - Present". */
-  dates: string;
+export interface AboutChapter {
   title: string;
-  organization: string;
-  type: AboutTimelineType;
-  bullets: string[];
+  years: string;
+  text: string;
+  /** Null shows a plain placeholder tile. */
+  image: AboutImage | null;
+}
+
+export interface AboutRightNow {
+  text: string;
+  roles: string[];
 }
 
 export interface AboutStat {
@@ -76,7 +82,8 @@ export interface AboutPressItem {
   date: string;
   url: string;
   summary: string;
-  featured: boolean;
+  /** Used on the homepage carousel. */
+  image: AboutImage | null;
 }
 
 export interface AboutExhibit {
@@ -97,17 +104,27 @@ export interface AboutPage {
   intro: PortableTextBlock[];
   pullQuote: string;
   stats: AboutStat[];
+  /** Newest first. */
   press: AboutPressItem[];
   exhibit: AboutExhibit;
-  skillGroups: AboutSkillGroup[];
+  chapters: AboutChapter[];
+  rightNow: AboutRightNow;
   experience: AboutExperienceItem[];
-  milestones: AboutTimelineItem[];
   fieldPhotos: AboutImage[];
   education: { title: string; school: string; dates: string };
   honors: string[];
   hobbies: string[];
   closingHeadline: string;
   closingText: string;
+}
+
+export interface HomeSlide {
+  tag: string;
+  headline: string;
+  text: string;
+  buttonLabel: string;
+  buttonHref: string;
+  image: AboutImage | null;
 }
 
 export interface VideoStill {
@@ -130,6 +147,8 @@ export interface VideoProject {
   badges: string[];
   description: PortableTextBlock[];
   stills: VideoStill[];
+  /** Who the work was for, e.g. Wellspring Birth Center. Empty when unknown. */
+  client: string;
 }
 
 export interface SanityVideoDoc {

@@ -3,14 +3,12 @@
 import { useEffect, useState } from "react";
 import { AboutHero } from "@/components/organisms/AboutHero";
 import { AboutIntro } from "@/components/organisms/AboutIntro";
-import { AboutTimeline } from "@/components/organisms/AboutTimeline";
+import { AllRoles } from "@/components/organisms/AllRoles";
 import { ClosingCta } from "@/components/organisms/ClosingCta";
 import { ExhibitSpotlight } from "@/components/organisms/ExhibitSpotlight";
-import { FeaturedStrip } from "@/components/organisms/FeaturedStrip";
-import { PressRecognition } from "@/components/organisms/PressRecognition";
-import { SkillsGrid } from "@/components/organisms/SkillsGrid";
+import { FeaturedIn } from "@/components/organisms/FeaturedIn";
+import { JourneyChapters } from "@/components/organisms/JourneyChapters";
 import { StatsRow } from "@/components/organisms/StatsRow";
-import { buildTimeline } from "@/lib/about-timeline";
 import { getAboutPage } from "@/lib/sanity/queries";
 import type { AboutPage } from "@/lib/sanity/types";
 
@@ -55,9 +53,6 @@ export function AboutContent({ initial }: AboutContentProps) {
     };
   }, [initial]);
 
-  const featured = about.press.find((item) => item.featured) ?? null;
-  const timeline = buildTimeline(about);
-
   return (
     <>
       <AboutHero
@@ -66,7 +61,7 @@ export function AboutContent({ initial }: AboutContentProps) {
         heroImage={about.heroImage}
         headshot={about.headshot}
       />
-      <FeaturedStrip item={featured} spotlightId={SPOTLIGHT_ID} />
+      <FeaturedIn press={about.press} />
       <div className="mx-auto flex max-w-[1100px] flex-col gap-20 px-[5%] py-14 md:gap-28 md:py-20">
         <StatsRow stats={about.stats} />
         <AboutIntro
@@ -75,14 +70,21 @@ export function AboutContent({ initial }: AboutContentProps) {
           role={about.role}
           education={about.education}
           hobbies={about.hobbies}
+          honors={about.honors}
           photo={
             about.heroImage ? about.headshot : (about.fieldPhotos[0] ?? null)
           }
         />
         <ExhibitSpotlight exhibit={about.exhibit} id={SPOTLIGHT_ID} />
-        <SkillsGrid groups={about.skillGroups} />
-        <AboutTimeline items={timeline} />
-        <PressRecognition press={about.press} honors={about.honors} />
+        <div>
+          <JourneyChapters
+            chapters={about.chapters}
+            rightNow={about.rightNow}
+          />
+          <div className="mt-10">
+            <AllRoles roles={about.experience} />
+          </div>
+        </div>
       </div>
       <ClosingCta headline={about.closingHeadline} text={about.closingText} />
     </>
