@@ -1,57 +1,125 @@
 import Image from "next/image";
+import { EditorialHeading } from "@/components/atoms/EditorialHeading";
 import { FadeIn } from "@/components/atoms/FadeIn";
-import { SectionLabel } from "@/components/atoms/SectionLabel";
 import { PortableDescription } from "@/components/molecules/PortableDescription";
-import type { AboutPage } from "@/lib/sanity/types";
+import type { AboutImage, AboutPage } from "@/lib/sanity/types";
 import { site } from "@/lib/site";
 
 interface AboutIntroProps {
-  headshot: AboutPage["headshot"];
-  role: string;
   intro: AboutPage["intro"];
+  pullQuote: string;
+  role: string;
+  education: AboutPage["education"];
+  hobbies: string[];
+  /** Shown here only when the hero uses a wide photo instead of the headshot. */
+  headshot: AboutImage | null;
 }
 
-export function AboutIntro({ headshot, role, intro }: AboutIntroProps) {
+export function AboutIntro({
+  intro,
+  pullQuote,
+  role,
+  education,
+  hobbies,
+  headshot,
+}: AboutIntroProps) {
+  const facts = [
+    { label: "Based in", value: site.location },
+    { label: "Specialty", value: role },
+    { label: "Studied at", value: education.school },
+  ].filter((fact) => fact.value);
+
   return (
     <FadeIn>
-      <section>
-        <SectionLabel>Who I Am</SectionLabel>
-        <div className="grid items-start gap-12 md:grid-cols-[320px_1fr]">
-          <div className="relative min-h-[380px] overflow-hidden rounded-[10px] bg-[#e8ecef] shadow-[0_8px_28px_rgba(0,0,0,0.1)]">
-            <Image
-              src={headshot.url}
-              alt={headshot.alt || site.name}
-              fill
-              className="object-cover"
-              sizes="320px"
-              {...(headshot.lqip
-                ? { placeholder: "blur" as const, blurDataURL: headshot.lqip }
-                : {})}
-            />
-          </div>
-          <div>
-            <h3 className="mb-2 font-serif text-[2rem] text-primary">{site.name}</h3>
-            {role ? (
-              <span className="mb-6 inline-block rounded-full bg-brand-mid px-3.5 py-1 text-[0.78rem] tracking-[1.5px] text-white uppercase">
-                {role}
+      <section
+        aria-labelledby="who-i-am"
+        className="grid gap-12 md:grid-cols-[1.4fr_1fr] md:gap-16"
+      >
+        <div>
+          <EditorialHeading
+            id="who-i-am"
+            eyebrow="Who I Am"
+            title="Behind the camera"
+          />
+          <PortableDescription
+            value={intro}
+            className="[&_a]:text-primary [&>p:first-child]:text-primary text-[1.05rem] [&_a]:underline [&_p]:mb-5 [&_p]:leading-[1.85] [&_p]:text-[#4a4a4a] [&>p:first-child]:font-serif [&>p:first-child]:text-[1.3rem] [&>p:first-child]:leading-[1.6]"
+          />
+          <p className="text-primary mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[0.9rem] font-semibold">
+            <a href={`mailto:${site.email}`} className="hover:text-brass">
+              {site.email}
+            </a>
+            <a href={site.phoneHref} className="hover:text-brass">
+              {site.phoneDisplay}
+            </a>
+            <a
+              href={site.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-brass"
+            >
+              Resume
+            </a>
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-10 md:pt-[6.5rem]">
+          {headshot ? (
+            <div className="relative aspect-[4/5] w-full max-w-[320px] overflow-hidden rounded-[6px] bg-[#e8ecef]">
+              <Image
+                src={headshot.url}
+                alt={headshot.alt || site.name}
+                fill
+                className="object-cover"
+                sizes="320px"
+                {...(headshot.lqip
+                  ? { placeholder: "blur" as const, blurDataURL: headshot.lqip }
+                  : {})}
+              />
+            </div>
+          ) : null}
+          {pullQuote ? (
+            <figure className="border-brass border-l-2 pl-6">
+              <span
+                className="text-brass block font-serif text-[4rem] leading-[0.6]"
+                aria-hidden="true"
+              >
+                &ldquo;
               </span>
+              <blockquote className="text-primary mt-2 font-serif text-[1.45rem] leading-[1.45] italic md:text-[1.6rem]">
+                {pullQuote}
+              </blockquote>
+            </figure>
+          ) : null}
+          <dl className="divide-border border-border divide-y border-y">
+            {facts.map((fact) => (
+              <div
+                key={fact.label}
+                className="grid grid-cols-[110px_1fr] gap-4 py-4"
+              >
+                <dt className="pt-0.5 text-[0.7rem] font-semibold tracking-[0.18em] text-[#888] uppercase">
+                  {fact.label}
+                </dt>
+                <dd className="text-primary text-[0.95rem]">{fact.value}</dd>
+              </div>
+            ))}
+            {hobbies.length ? (
+              <div className="grid grid-cols-[110px_1fr] gap-4 py-4">
+                <dt className="pt-0.5 text-[0.7rem] font-semibold tracking-[0.18em] text-[#888] uppercase">
+                  Off the clock
+                </dt>
+                <dd>
+                  <ul className="space-y-1">
+                    {hobbies.map((item) => (
+                      <li key={item} className="text-primary text-[0.95rem]">
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
             ) : null}
-            <PortableDescription
-              value={intro}
-              className="[&_a]:text-primary [&_a]:underline [&_p]:mb-4 [&_p]:leading-[1.8] [&_p]:text-[#555]"
-            />
-            <p className="mt-2 font-semibold text-primary">
-              <a href={`mailto:${site.email}`} className="mr-4">
-                {site.email}
-              </a>
-              <a href={site.phoneHref} className="mr-4">
-                {site.phoneDisplay}
-              </a>
-              <a href={site.resumeUrl} target="_blank" rel="noopener noreferrer">
-                Resume
-              </a>
-            </p>
-          </div>
+          </dl>
         </div>
       </section>
     </FadeIn>

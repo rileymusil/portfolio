@@ -3,6 +3,23 @@ export interface SkillGroup {
   tags: string[];
 }
 
+export interface PressItem {
+  outlet: string;
+  headline: string;
+  date: string;
+  url: string;
+  summary: string;
+  featured: boolean;
+}
+
+export interface TimelineItem {
+  dates: string;
+  title: string;
+  organization: string;
+  type: "work" | "education" | "exhibit" | "honor";
+  bullets: string[];
+}
+
 export interface ExperienceItem {
   dates: string;
   role: string;
@@ -19,8 +36,9 @@ export const aboutCopy = {
     "I specialize in live event coverage. Whether I'm behind a camera at a large event or in the editing suite bringing footage to life, I bring the same enthusiasm and reliability to every project.",
   ],
   education: {
-    title: "Associate's Degree — Visual Communication & Film and Video",
+    title: "Associate's Degree, Visual Communication & Film and Video",
     school: "Lone Star College Kingwood",
+    dates: "",
   },
   fieldPhotos: [
     { src: "/AboutPage1.jpg", alt: "Riley Musil in the field" },
@@ -30,13 +48,58 @@ export const aboutCopy = {
   honors: [
     "President's Honors List",
     "Design-a-Thon 2024/2025 Participant",
-    "Volunteer, North Central Church Kid's Dept. (Aug 2022 – Nov 2024)",
+    "Volunteer, North Central Church Kid's Dept. (Aug 2022 - Nov 2024)",
   ],
   hobbies: [
     "Photography & videography outside of work",
     "Exploring new techniques in post-production",
   ],
+  /* Left empty until Riley writes one; the intro shows a fact file instead. */
+  pullQuote: "",
+  closingHeadline: "Let's work together",
+  closingText:
+    "Planning an event, a shoot, or a video project? Tell me about it and I'll help you capture it.",
 };
+
+export const caneyPinesArticleUrl =
+  "https://communityimpact.com/new-caney-porter/development/local-photography-to-debut-in-caney-pines-convention-center/";
+
+/* Facts from the Community Impact article (Dec 9, 2026). The photo itself and
+   Riley's story about it are added in Sanity; until then the spotlight shows a
+   framed placeholder with this text. */
+export const pressFallback: PressItem[] = [
+  {
+    outlet: "Community Impact",
+    headline: "Local photography to debut in Caney Pines Convention Center",
+    date: "2026-12-09",
+    url: caneyPinesArticleUrl,
+    summary:
+      "Selected as one of 14 local photographers whose work hangs permanently in the new Caney Pines Convention Center.",
+    featured: true,
+  },
+];
+
+export const exhibitFallback = {
+  title: "Selected Work",
+  medium: "Black-and-white photograph, 2026",
+  venue: "Caney Pines Convention Center",
+  location: "New Caney, TX",
+  story:
+    "Chosen from 118 community submissions, this is one of 52 black-and-white photographs selected to hang permanently in the Caney Pines Convention Center, which opened December 12, 2026. The collection celebrates the landscapes and wildlife of East Montgomery County.",
+  articleUrl: caneyPinesArticleUrl,
+};
+
+export const milestonesFallback: TimelineItem[] = [
+  {
+    dates: "Dec 2026",
+    title: "Work selected for permanent display",
+    organization: "Caney Pines Convention Center",
+    type: "exhibit",
+    bullets: [
+      "One of 52 photographs chosen from 118 submissions by local photographers",
+    ],
+  },
+];
 
 export const skillGroups: SkillGroup[] = [
   {
@@ -75,13 +138,16 @@ export const skillGroups: SkillGroup[] = [
 
 export const experience: ExperienceItem[] = [
   {
-    dates: "Sept 2023 – Present",
+    dates: "Sept 2023 - Present",
     role: "Communications Team",
     organization: "STX Network Royal Rangers",
-    bullets: ["Photograph and video events", "Plan outreach and social media posts"],
+    bullets: [
+      "Photograph and video events",
+      "Plan outreach and social media posts",
+    ],
   },
   {
-    dates: "Mar 2021 – Jul 2024",
+    dates: "Mar 2021 - Jul 2024",
     role: "Media Intern",
     organization: "North Central Church",
     bullets: [
