@@ -54,6 +54,7 @@ export const pressFallback: AboutPressItem[] = [
     summary:
       "I'm one of 14 local photographers with work on permanent display at the new Caney Pines Convention Center.",
     image: null,
+    featured: false,
   },
 ];
 
@@ -165,41 +166,53 @@ export const experience: AboutExperienceItem[] = [
   }),
 ];
 
-/* Draft copy from Riley's notes; meant to be rewritten in his own words in
-   Sanity. The church chapter has no photo yet and shows a placeholder tile. */
+/* Shown until chapters are added in Sanity (About Page > Chapters). Photos are
+   Riley's starting picks; the church one is a stand-in until he finds a photo
+   from that period. */
 export const chaptersFallback: AboutChapter[] = [
   {
-    title: "North Central Church",
+    title: "Media internship",
+    organization: "North Central Church",
     years: "2021 to 2024",
     text: "My media internship at North Central Church is where it started. Filming and editing for the church is what got me into creating, especially video.",
-    image: null,
+    image: {
+      url: "/AboutPage1.jpg",
+      alt: "Stand-in photo: Riley Musil holding a camera outdoors. A photo from the North Central Church years will replace it.",
+    },
+    link: null,
   },
   {
-    title: "Lone Star College Kingwood",
-    years: "Graduated May 2026",
+    title: "Associate's degree",
+    organization: "Lone Star College Kingwood",
+    years: "May 2026",
     text: "I graduated in May 2026 with my associate's in Visual Communication and Film and Video. It was a big journey and I learned a lot.",
     image: {
-      url: "https://cdn.sanity.io/images/b2rn9uez/production/6dd8505ff12103f6e11965c064f9ff5a9d78b963-3456x5184.jpg?w=900&auto=format&q=75&fit=max",
-      alt: "Behind the scenes at the Lone Star College Kingwood Design-A-Thon",
+      url: "/EVENT.jpg",
+      alt: "Students working at computers during a Lone Star College event",
     },
+    link: null,
   },
   {
-    title: "The Kosmin Media Group",
+    title: "Photographer and media",
+    organization: "The Kosmin Media Group (Kingwood.com)",
     years: "2026 to present",
     text: "I shoot photos and video for The Kosmin Media Group (Kingwood.com), so doing what I love is now my main job.",
     image: {
-      url: "https://cdn.sanity.io/images/b2rn9uez/production/119229cfb6818d0e647a7583b9f7f49374e07885-1023x1537.png?w=900&auto=format&q=75&fit=max",
-      alt: "The Kosmin Media Group production team",
+      url: "/AboutPage2.jpg",
+      alt: "Riley Musil shooting with a camera",
     },
+    link: null,
   },
   {
     title: "Freelance",
-    years: "2026",
+    organization: "Association of Texas Midwives contract",
+    years: "2026 to present",
     text: "My contract with the Association of Texas Midwives was a big turning point, it was one of my first high-paying projects.",
     image: {
       url: "https://img.youtube.com/vi/MwKyvmDNaXw/maxresdefault.jpg",
       alt: "Still from the Association of Texas Midwives training program video",
     },
+    link: { label: "Watch the ATM videos", href: "/video/commercial/" },
   },
 ];
 
@@ -210,4 +223,9 @@ export const rightNowFallback: AboutRightNow = {
     "Social Media Coordinator at Wellspring Birth Center",
     "On the communications team for STX Network Royal Rangers",
   ],
+  image: {
+    url: "/exhibit/caney-pines-lake-triptych.jpg",
+    alt: "Riley Musil beside his three panels at Caney Pines Convention Center",
+  },
+  links: [],
 };

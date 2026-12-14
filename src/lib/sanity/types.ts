@@ -59,15 +59,19 @@ export interface AboutExperienceItem {
 
 export interface AboutChapter {
   title: string;
+  organization: string;
   years: string;
   text: string;
   /** Null shows a plain placeholder tile. */
   image: AboutImage | null;
+  link: AboutLink | null;
 }
 
 export interface AboutRightNow {
   text: string;
   roles: string[];
+  image: AboutImage | null;
+  links: AboutLink[];
 }
 
 export interface AboutStat {
@@ -84,6 +88,8 @@ export interface AboutPressItem {
   summary: string;
   /** Used on the homepage carousel. */
   image: AboutImage | null;
+  /** Marked in Sanity to lead the homepage carousel. */
+  featured: boolean;
 }
 
 export interface AboutExhibit {
@@ -111,6 +117,8 @@ export interface AboutPage {
   rightNow: AboutRightNow;
   experience: AboutExperienceItem[];
   fieldPhotos: AboutImage[];
+  /** Photo on the Gear collection tile; null uses the first gear photo. */
+  gearCover: AboutImage | null;
   education: { title: string; school: string; dates: string };
   honors: string[];
   hobbies: string[];
@@ -171,4 +179,26 @@ export interface SanityVideoDoc {
     caption?: string | null;
     lqip?: string | null;
   }>;
+}
+
+export interface GearPhoto {
+  /** Grid tile size. */
+  thumbUrl: string;
+  /** Lightbox size. */
+  fullUrl: string;
+  alt: string;
+  lqip?: string;
+}
+
+export interface GearItem {
+  id: string;
+  name: string;
+  category: string;
+  /** Null shows a category icon instead. */
+  photo: GearPhoto | null;
+  specs: string;
+  story: PortableTextBlock[];
+  usedOn: AboutLink[];
+  /** True for the sample items shown until real gear is added in Sanity. */
+  placeholder: boolean;
 }

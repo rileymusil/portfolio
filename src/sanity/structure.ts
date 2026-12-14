@@ -48,4 +48,12 @@ export const structure: StructureResolver = (S, context) =>
             .documentId(ABOUT_PAGE_ID)
             .title("About Page"),
         ),
+      S.listItem()
+        .title("Gear Collection")
+        .id("gearItems")
+        .child(
+          S.documentTypeList("gearItem")
+            .title("Gear Collection")
+            .defaultOrdering([{ field: "order", direction: "asc" }]),
+        ),
     ]);

@@ -36,8 +36,13 @@ export const slidesFallback: HomeSlide[] = [
   },
 ];
 
-/* The latest feature slide always comes from the newest press entry, so adding
-   an article on the About page updates the homepage too. */
+/* The press entry marked Featured, or else the newest one. */
+export function leadPress(press: AboutPressItem[]): AboutPressItem | undefined {
+  return press.find((item) => item.featured) ?? press[0];
+}
+
+/* The In the News slide always comes from a press entry, so adding an article
+   on the About page updates the homepage too. */
 export function pressSlide(item: AboutPressItem): HomeSlide {
   return {
     tag: "In the News",
@@ -50,7 +55,7 @@ export function pressSlide(item: AboutPressItem): HomeSlide {
 }
 
 export const homeFallback: HomeSlide[] = [
-  pressSlide(mapPress(null)[0]!),
+  pressSlide(leadPress(mapPress(null))!),
   ...slidesFallback,
 ];
 
@@ -78,7 +83,7 @@ function toSlides(value: unknown): HomeSlide[] {
 
 export function mapHomeSlides(doc: unknown): HomeSlide[] {
   const data = isRecord(doc) ? doc : {};
-  const latest = mapPress(data.press)[0];
+  const latest = leadPress(mapPress(data.press));
   const slides = toSlides(data.slides);
   return [
     ...(latest ? [pressSlide(latest)] : []),

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  chapterYears,
   deriveStats,
   formatFullDate,
   ordinal,
@@ -68,5 +69,15 @@ describe("deriveStats", () => {
       { value: "2", label: "Current creative roles" },
       { value: "3", label: "Photos on permanent display" },
     ]);
+  });
+});
+
+describe("chapterYears", () => {
+  it("formats start and end dates for a chapter card", () => {
+    expect(chapterYears("2021-03-01", "2024-07-01")).toBe("2021 to 2024");
+    expect(chapterYears("2026-01-01", "2026-05-01")).toBe("2026");
+    expect(chapterYears("2026-06-01", "")).toBe("2026 to present");
+    expect(chapterYears("", "2026-05-01")).toBe("May 2026");
+    expect(chapterYears("", "")).toBe("");
   });
 });

@@ -101,11 +101,15 @@ describe("mapAboutPage new sections", () => {
     );
     expect(about.exhibit.venue).toBe("Caney Pines Convention Center");
     expect(about.chapters.map((c) => c.title)).toEqual([
-      "North Central Church",
-      "Lone Star College Kingwood",
-      "The Kosmin Media Group",
+      "Media internship",
+      "Associate's degree",
+      "Photographer and media",
       "Freelance",
     ]);
+    expect(about.chapters[0]?.image?.url).toBe("/AboutPage1.jpg");
+    expect(about.rightNow.image?.url).toBe(
+      "/exhibit/caney-pines-lake-triptych.jpg",
+    );
     expect(about.education.dates).toBe("May 2026");
     expect(about.heroImage).toBeNull();
   });
@@ -142,7 +146,16 @@ describe("mapAboutPage new sections", () => {
         },
         { outlet: "No headline" },
       ],
-      chapters: [{ title: "Start", years: "2020" }, { years: "no title" }],
+      chapters: [
+        {
+          title: "Start",
+          organization: "Acme",
+          startDate: "2020-03-01",
+          endDate: "2022-07-01",
+          link: { label: "See it", href: "/video/" },
+        },
+        { text: "no title" },
+      ],
       rightNow: { text: "Editing a wedding film" },
       exhibit: {
         story: "My photos",
@@ -159,10 +172,18 @@ describe("mapAboutPage new sections", () => {
       "Older story",
     ]);
     expect(about.chapters).toEqual([
-      { title: "Start", years: "2020", text: "", image: null },
+      {
+        title: "Start",
+        organization: "Acme",
+        years: "2020 to 2022",
+        text: "",
+        image: null,
+        link: { label: "See it", href: "/video/" },
+      },
     ]);
     expect(about.rightNow.text).toBe("Editing a wedding film");
     expect(about.rightNow.roles.length).toBeGreaterThan(0);
+    expect(about.rightNow.image).toBeNull();
     expect(about.exhibit.story).toBe("My photos");
     expect(about.exhibit.photos).toHaveLength(1);
     expect(about.exhibit.photos[0]?.url).toContain("w=1600");

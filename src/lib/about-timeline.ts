@@ -69,6 +69,27 @@ export function formatFullDate(isoDate: string): string {
   return month ? `${month} ${ordinal(Number(match[3]))}, ${match[1]}` : isoDate;
 }
 
+/** "2026-05-01" to "May 2026". */
+function monthYear(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})/.exec(isoDate);
+  const month = match ? FULL_MONTHS[Number(match[2]) - 1] : undefined;
+  return match && month ? `${month} ${match[1]}` : "";
+}
+
+/* The years line on a chapter card, from its start and end dates: "2021 to
+   2024", "2026 to present", or with only an end date, "May 2026". */
+export function chapterYears(start: string, end: string): string {
+  const startYear = /^\d{4}/.exec(start)?.[0];
+  const endYear = /^\d{4}/.exec(end)?.[0];
+  if (startYear && endYear) {
+    return startYear === endYear ? startYear : `${startYear} to ${endYear}`;
+  }
+  if (startYear) {
+    return `${startYear} to present`;
+  }
+  return endYear ? monthYear(end) : "";
+}
+
 function isCurrent(dates: string): boolean {
   return /present|current|now/i.test(dates);
 }

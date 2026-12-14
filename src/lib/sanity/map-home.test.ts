@@ -37,4 +37,20 @@ describe("mapHomeSlides", () => {
     expect(slides[0]?.buttonHref).toBe("https://lonestar.edu/a");
     expect(slides[1]?.buttonLabel).toBe("View");
   });
+
+  it("prefers the press entry marked featured over the newest", () => {
+    const slides = mapHomeSlides({
+      press: [
+        {
+          outlet: "Community Impact",
+          headline: "Pinned",
+          date: "2026-12-09",
+          featured: true,
+        },
+        { outlet: "Lone Star College", headline: "New", date: "2027-02-10" },
+      ],
+    });
+
+    expect(slides[0]?.headline).toBe("Pinned");
+  });
 });

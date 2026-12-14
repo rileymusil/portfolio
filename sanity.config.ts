@@ -1,6 +1,7 @@
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 import { visionTool } from "@sanity/vision";
+import { FillStartingContentAction } from "./src/sanity/actions/fillStartingContent";
 import { schemaTypes } from "./src/sanity/schemaTypes";
 import { structure } from "./src/sanity/structure";
 
@@ -26,14 +27,17 @@ export default defineConfig({
     /* The About page and Homepage are singletons reached through the
        structure above. Hide the actions that would create or delete a
        second copy. */
-    actions: (prev, { schemaType }) =>
-      schemaType === "aboutPage" || schemaType === "homePage"
-        ? prev.filter(
-            (action) =>
-              !["duplicate", "delete", "unpublish"].includes(
-                String(action.action),
-              ),
-          )
-        : prev,
+    actions: (prev, { schemaType }) => {
+      if (schemaType !== "aboutPage" && schemaType !== "homePage") {
+        return prev;
+      }
+      const kept = prev.filter(
+        (action) =>
+          !["duplicate", "delete", "unpublish"].includes(String(action.action)),
+      );
+      return schemaType === "aboutPage"
+        ? [...kept, FillStartingContentAction]
+        : kept;
+    },
   },
 });

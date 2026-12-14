@@ -9,7 +9,7 @@ import {
   rightNowFallback,
   roleLinksFor,
 } from "@/lib/about";
-import { deriveStats } from "@/lib/about-timeline";
+import { chapterYears, deriveStats } from "@/lib/about-timeline";
 import { sizedSanityImageUrl } from "@/lib/sanity/image";
 import type {
   AboutChapter,
@@ -72,6 +72,7 @@ export const aboutFallback: AboutPage = {
   chapters: chaptersFallback,
   rightNow: rightNowFallback,
   experience,
+  gearCover: null,
   fieldPhotos: aboutCopy.fieldPhotos.map((photo) => ({
     url: photo.src,
     alt: photo.alt,
@@ -156,10 +157,15 @@ function toPress(value: unknown): AboutPressItem[] {
           url: asString(item.url) ?? "",
           summary: asString(item.summary) ?? "",
           image: toImage(item.image, headline, "lightbox"),
+          featured: item.featured === true,
         },
       ];
     })
     .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+function toLink(value: unknown): AboutLink | null {
+  return toLinks(isRecord(value) ? [value] : [])[0] ?? null;
 }
 
 function toChapters(value: unknown): AboutChapter[] {
@@ -171,20 +177,31 @@ function toChapters(value: unknown): AboutChapter[] {
     return [
       {
         title,
-        years: asString(item.years) ?? "",
+        organization: asString(item.organization) ?? "",
+        years: chapterYears(
+          asString(item.startDate) ?? "",
+          asString(item.endDate) ?? "",
+        ),
         text: asString(item.text) ?? "",
         image: toImage(item.image, title),
+        link: toLink(item.link),
       },
     ];
   });
 }
 
+/* With no Right now entry in Sanity at all, the built-in one shows, photo
+   included. Once Riley fills it in, the photo is whatever he sets there. */
 function toRightNow(value: unknown): AboutRightNow {
-  const doc = isRecord(value) ? value : {};
-  const roles = asStringList(doc.roles);
+  if (!isRecord(value)) {
+    return rightNowFallback;
+  }
+  const roles = asStringList(value.roles);
   return {
-    text: asString(doc.text) ?? rightNowFallback.text,
+    text: asString(value.text) ?? rightNowFallback.text,
     roles: roles.length ? roles : rightNowFallback.roles,
+    image: toImage(value.image, "Riley Musil"),
+    links: toLinks(value.links),
   };
 }
 
@@ -259,6 +276,9 @@ export function mapAboutPage(doc: unknown): AboutPage {
     rightNow: toRightNow(doc.rightNow),
     experience: finalRoles,
     fieldPhotos: fieldPhotos.length ? fieldPhotos : aboutFallback.fieldPhotos,
+    gearCover:
+      toImage(doc.gearCover, "Riley Musil's camera gear") ??
+      toImage(doc.firstGearPhoto, "Riley Musil's camera gear"),
     education,
     honors: honors.length ? honors : aboutFallback.honors,
     hobbies: hobbies.length ? hobbies : aboutFallback.hobbies,

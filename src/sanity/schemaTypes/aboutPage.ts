@@ -15,7 +15,9 @@ export const aboutPageType = defineType({
     { name: "hero", title: "Hero", default: true },
     { name: "intro", title: "Intro" },
     { name: "press", title: "Press & Exhibit" },
-    { name: "journey", title: "Journey & Roles" },
+    { name: "chapters", title: "Chapters" },
+    { name: "rightNow", title: "Right Now" },
+    { name: "roles", title: "All roles" },
     { name: "timeline", title: "Stats & Education" },
     { name: "photos", title: "Photos" },
     { name: "closing", title: "Closing" },
@@ -100,7 +102,7 @@ export const aboutPageType = defineType({
       type: "array",
       group: "press",
       description:
-        "Articles and features, listed newest first near the top of the About page. The newest one is also the first slide on the homepage.",
+        "Articles and features, listed newest first near the top of the About page. The one marked Feature on the homepage (or else the newest) is also the first homepage slide.",
       of: [
         defineArrayMember({
           type: "object",
@@ -120,6 +122,14 @@ export const aboutPageType = defineType({
               validation: (rule) => rule.required(),
             }),
             defineField({ name: "date", title: "Date", type: "date" }),
+            defineField({
+              name: "featured",
+              title: "Feature on the homepage",
+              type: "boolean",
+              description:
+                "Use this article for the homepage In the News slide. If none is marked, the newest one is used.",
+              initialValue: false,
+            }),
             defineField({
               name: "url",
               title: "Link",
@@ -145,7 +155,7 @@ export const aboutPageType = defineType({
             }),
           ],
           preview: {
-            select: { title: "headline", subtitle: "outlet" },
+            select: { title: "headline", subtitle: "outlet", media: "image" },
           },
         }),
       ],
@@ -223,8 +233,9 @@ export const aboutPageType = defineType({
       name: "chapters",
       title: "Journey chapters",
       type: "array",
-      group: "journey",
-      description: "Chapter cards in date order, oldest first.",
+      group: "chapters",
+      description:
+        "Chapter cards in the order shown, oldest first. Drag to reorder.",
       of: [
         defineArrayMember({
           type: "object",
@@ -237,14 +248,28 @@ export const aboutPageType = defineType({
               validation: (rule) => rule.required(),
             }),
             defineField({
-              name: "years",
-              title: "Years",
+              name: "organization",
+              title: "Organization",
               type: "string",
-              description: "e.g. 2021 to 2024",
+              description: "Shown under the title when it's different.",
+            }),
+            defineField({
+              name: "startDate",
+              title: "Start date",
+              type: "date",
+              options: { dateFormat: "MMMM YYYY" },
+            }),
+            defineField({
+              name: "endDate",
+              title: "End date",
+              type: "date",
+              options: { dateFormat: "MMMM YYYY" },
+              description:
+                "Leave empty if it's still going. With only an end date, the card shows that month, e.g. May 2026.",
             }),
             defineField({
               name: "text",
-              title: "Text",
+              title: "Story",
               type: "text",
               rows: 3,
               description: "One or two sentences on what this chapter meant.",
@@ -259,9 +284,28 @@ export const aboutPageType = defineType({
                 defineField({ name: "alt", title: "Alt text", type: "string" }),
               ],
             }),
+            defineField({
+              name: "link",
+              title: "Link (optional)",
+              type: "object",
+              fields: [
+                defineField({ name: "label", title: "Label", type: "string" }),
+                defineField({
+                  name: "href",
+                  title: "Link",
+                  type: "string",
+                  description:
+                    "A page on this site (/video/commercial/) or a full URL.",
+                }),
+              ],
+            }),
           ],
           preview: {
-            select: { title: "title", subtitle: "years", media: "image" },
+            select: {
+              title: "title",
+              subtitle: "organization",
+              media: "image",
+            },
           },
         }),
       ],
@@ -270,7 +314,7 @@ export const aboutPageType = defineType({
       name: "rightNow",
       title: "Right now",
       type: "object",
-      group: "journey",
+      group: "rightNow",
       description:
         "What you're working on this month. Update it whenever it changes.",
       fields: [
@@ -281,13 +325,38 @@ export const aboutPageType = defineType({
           type: "array",
           of: [defineArrayMember({ type: "string" })],
         }),
+        defineField({
+          name: "image",
+          title: "Photo (optional)",
+          type: "image",
+          options: { hotspot: true },
+          components: { input: CompressedImageInput },
+          fields: [
+            defineField({ name: "alt", title: "Alt text", type: "string" }),
+          ],
+        }),
+        defineField({
+          name: "links",
+          title: "Links (optional)",
+          type: "array",
+          of: [
+            defineArrayMember({
+              type: "object",
+              name: "rightNowLink",
+              fields: [
+                defineField({ name: "label", title: "Label", type: "string" }),
+                defineField({ name: "href", title: "Link", type: "string" }),
+              ],
+            }),
+          ],
+        }),
       ],
     }),
     defineField({
       name: "experience",
       title: "Experience",
       type: "array",
-      group: "journey",
+      group: "roles",
       description:
         "Every media role, shown in the collapsed All roles list in the order below. Links point to related work on the site; leave empty to use the built-in ones.",
       of: [
@@ -350,6 +419,17 @@ export const aboutPageType = defineType({
           },
         }),
       ],
+    }),
+    defineField({
+      name: "gearCover",
+      title: "Gear collection cover",
+      type: "image",
+      group: "photos",
+      description:
+        "The photo on the Gear collection tile. Leave empty to use the first gear item's photo.",
+      options: { hotspot: true },
+      components: { input: CompressedImageInput },
+      fields: [defineField({ name: "alt", title: "Alt text", type: "string" })],
     }),
     defineField({
       name: "fieldPhotos",

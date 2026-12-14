@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { GearTile } from "@/components/molecules/GearTile";
 import { AboutHero } from "@/components/organisms/AboutHero";
 import { AboutIntro } from "@/components/organisms/AboutIntro";
 import { AllRoles } from "@/components/organisms/AllRoles";
@@ -85,6 +86,7 @@ export function AboutContent({ initial }: AboutContentProps) {
             <AllRoles roles={about.experience} />
           </div>
         </div>
+        <GearTile cover={about.gearCover} />
       </div>
       <ClosingCta headline={about.closingHeadline} text={about.closingText} />
     </>
