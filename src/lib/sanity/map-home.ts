@@ -15,7 +15,7 @@ export const slidesFallback: HomeSlide[] = [
   {
     tag: "New Project",
     headline: "About the ATM Midwifery Training Program",
-    text: "A promo video I produced for the Association of Texas Midwives.",
+    text: "A promo video I made for the Association of Texas Midwives.",
     buttonLabel: "Watch",
     buttonHref: "/video/commercial/",
     image: {
@@ -26,7 +26,7 @@ export const slidesFallback: HomeSlide[] = [
   {
     tag: "Photography",
     headline: "Portrait sessions",
-    text: "Recent portrait work, including a session for Wellspring Birth Center.",
+    text: "Recent portraits, including a session for Wellspring Birth Center.",
     buttonLabel: "View gallery",
     buttonHref: "/photography/portraits/",
     image: {

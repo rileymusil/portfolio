@@ -8,11 +8,11 @@ import type {
 
 export const aboutCopy = {
   bannerTitle: "About Me",
-  bannerSubtitle: "Live Event Coverage Specialist & Creative Storyteller",
-  role: "Live Event Coverage Specialist",
+  bannerSubtitle: "Event photographer and videographer",
+  role: "Event photographer and videographer",
   intro: [
-    "I'm a creative professional based in Houston, TX and a graduate of Lone Star College Kingwood, where I earned my Associate's degree in Visual Communication with a focus on Film and Video.",
-    "I specialize in live event coverage. Whether I'm behind a camera at a large event or in the editing suite bringing footage to life, I bring the same enthusiasm and reliability to every project.",
+    "I'm Riley, a photographer and videographer based in Houston. I graduated from Lone Star College Kingwood with my associate's in Visual Communication and Film and Video.",
+    "Most of my work is live events, and I handle both the shooting and the editing.",
   ],
   education: {
     title: "Associate's Degree, Visual Communication & Film and Video",
@@ -37,7 +37,7 @@ export const aboutCopy = {
   pullQuote: "",
   closingHeadline: "Let's work together",
   closingText:
-    "Planning an event, a shoot, or a video project? Tell me about it and I'll help you capture it.",
+    "Have an event or a project coming up? Send me the details and I'll get back to you.",
 };
 
 export const caneyPinesArticleUrl =
@@ -52,7 +52,7 @@ export const pressFallback: AboutPressItem[] = [
     date: "2026-12-09",
     url: caneyPinesArticleUrl,
     summary:
-      "Selected as one of 14 local photographers whose work hangs permanently in the new Caney Pines Convention Center.",
+      "I'm one of 14 local photographers with work on permanent display at the new Caney Pines Convention Center.",
     image: null,
   },
 ];
@@ -171,13 +171,13 @@ export const chaptersFallback: AboutChapter[] = [
   {
     title: "North Central Church",
     years: "2021 to 2024",
-    text: "My media internship at North Central Church is where it started. Filming and editing for the church sparked my passion for creating, and for video most of all.",
+    text: "My media internship at North Central Church is where it started. Filming and editing for the church is what got me into creating, especially video.",
     image: null,
   },
   {
     title: "Lone Star College Kingwood",
     years: "Graduated May 2026",
-    text: "I earned my Associate's in Visual Communication, Film and Video. It was a big journey, and I learned a lot along the way.",
+    text: "I graduated in May 2026 with my associate's in Visual Communication and Film and Video. It was a big journey and I learned a lot.",
     image: {
       url: "https://cdn.sanity.io/images/b2rn9uez/production/6dd8505ff12103f6e11965c064f9ff5a9d78b963-3456x5184.jpg?w=900&auto=format&q=75&fit=max",
       alt: "Behind the scenes at the Lone Star College Kingwood Design-A-Thon",
@@ -186,7 +186,7 @@ export const chaptersFallback: AboutChapter[] = [
   {
     title: "The Kosmin Media Group",
     years: "2026 to present",
-    text: "I shoot photos and video for The Kosmin Media Group. Doing what I love is now my main job.",
+    text: "I shoot photos and video for The Kosmin Media Group (Kingwood.com), so doing what I love is now my main job.",
     image: {
       url: "https://cdn.sanity.io/images/b2rn9uez/production/119229cfb6818d0e647a7583b9f7f49374e07885-1023x1537.png?w=900&auto=format&q=75&fit=max",
       alt: "The Kosmin Media Group production team",
@@ -195,7 +195,7 @@ export const chaptersFallback: AboutChapter[] = [
   {
     title: "Freelance",
     years: "2026",
-    text: "My contract with the Association of Texas Midwives was a turning point, and one of my first high-paying projects.",
+    text: "My contract with the Association of Texas Midwives was a big turning point, it was one of my first high-paying projects.",
     image: {
       url: "https://img.youtube.com/vi/MwKyvmDNaXw/maxresdefault.jpg",
       alt: "Still from the Association of Texas Midwives training program video",
@@ -204,7 +204,7 @@ export const chaptersFallback: AboutChapter[] = [
 ];
 
 export const rightNowFallback: AboutRightNow = {
-  text: "Alongside my work at The Kosmin Media Group, I'm currently:",
+  text: "Along with The Kosmin Media Group, I'm also working as:",
   roles: [
     "Marketing Strategist at PolyTrackers",
     "Social Media Coordinator at Wellspring Birth Center",

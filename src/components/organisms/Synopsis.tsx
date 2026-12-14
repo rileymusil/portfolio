@@ -4,15 +4,14 @@ export function Synopsis() {
   return (
     <section className="bg-muted px-[6%] py-16 text-center md:px-[10%]">
       <p className="mx-auto max-w-[800px] font-sans text-[1.2rem] font-normal text-[#555]">
-        I am a creative professional and a graduate of{" "}
+        I’m Riley, a photographer and videographer based in Houston. I graduated
+        from{" "}
         <strong className="font-semibold">Lone Star College Kingwood</strong>{" "}
-        with an Associate’s in Visual Communication and Film and Video. I
-        specialize in event coverage and commercial production, blending
-        technical precision with creative storytelling.
+        with my associate’s in Visual Communication and Film and Video, and I
+        mostly shoot events and commercial work.
       </p>
       <p className="mx-auto mt-4 max-w-[800px] font-sans text-[1.2rem] font-normal text-[#555]">
-        I also offer photography services for all types of events and
-        celebrations, as well as personal portrait sessions on location.
+        I also shoot photos for events, celebrations and on-location portraits.
       </p>
       <div className="mt-8">
         <BookNowButton />

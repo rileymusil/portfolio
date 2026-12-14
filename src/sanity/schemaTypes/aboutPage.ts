@@ -45,7 +45,7 @@ export const aboutPageType = defineType({
       type: "string",
       group: "hero",
       description:
-        "The line under your name, e.g. Live Event Coverage Specialist.",
+        "The line under your name, e.g. Event photographer and videographer.",
     }),
     defineField({
       name: "heroImage",
