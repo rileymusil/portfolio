@@ -1,3 +1,4 @@
+import { withBasePath } from "@/lib/project-links";
 import { site } from "@/lib/site";
 
 interface ClosingCtaProps {
@@ -36,12 +37,11 @@ export function ClosingCta({ headline, text }: ClosingCtaProps) {
           Email me
         </a>
         <a
-          href={site.resumeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
+          href={withBasePath(site.resumeUrl)}
+          download
           className="px-4 py-3 font-semibold text-white/80 underline-offset-4 hover:text-white hover:underline"
         >
-          View resume
+          Download resume
         </a>
       </div>
     </section>

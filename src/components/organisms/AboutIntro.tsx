@@ -3,6 +3,7 @@ import { EditorialHeading } from "@/components/atoms/EditorialHeading";
 import { FadeIn } from "@/components/atoms/FadeIn";
 import { PortableDescription } from "@/components/molecules/PortableDescription";
 import type { AboutImage, AboutPage } from "@/lib/sanity/types";
+import { withBasePath } from "@/lib/project-links";
 import { site } from "@/lib/site";
 
 interface AboutIntroProps {
@@ -49,12 +50,11 @@ export function AboutIntro({
                 {site.phoneDisplay}
               </a>
               <a
-                href={site.resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={withBasePath(site.resumeUrl)}
+                download
                 className="hover:text-brass"
               >
-                Resume
+                Download resume
               </a>
             </p>
           </div>
