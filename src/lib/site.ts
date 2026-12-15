@@ -33,8 +33,7 @@ export const site = {
   instagramUrl: "https://instagram.com/rileymusil",
   discordName: "HTX │ Filmmakers Lounge",
   discordUrl: "https://discord.gg/Qa6n8Vwvp4",
-  resumeUrl:
-    "https://drive.google.com/file/d/1qyKpHzOBAEuwsj0gfhm9iafWd5cBGbZd/view?usp=sharing",
+  resumeUrl: "/riley-musil-resume.pdf",
   showReelYoutubeId: "GYFBoC3VqJU",
 } as const satisfies SiteConfig;
 
