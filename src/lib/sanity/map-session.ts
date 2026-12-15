@@ -1,6 +1,11 @@
 import { isPhotoCategory } from "@/lib/photography";
+import { inferClient } from "@/lib/clients";
 import { sizedSanityImageUrl } from "@/lib/sanity/image";
-import type { GalleryImage, PhotoSession, SanityPhotoDoc } from "@/lib/sanity/types";
+import type {
+  GalleryImage,
+  PhotoSession,
+  SanityPhotoDoc,
+} from "@/lib/sanity/types";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -10,7 +15,11 @@ function asString(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value : null;
 }
 
-function toGalleryImage(url: string, alt: string, lqip: string | null): GalleryImage {
+function toGalleryImage(
+  url: string,
+  alt: string,
+  lqip: string | null,
+): GalleryImage {
   return {
     alt,
     thumbUrl: sizedSanityImageUrl(url, "thumb"),
@@ -64,6 +73,8 @@ export function mapPhotoSession(doc: unknown): PhotoSession | null {
       asString(doc.coverLqip),
     ),
     photos,
+    client:
+      asString(doc.client) ?? inferClient(title, asString(doc.description)),
   };
 }
 

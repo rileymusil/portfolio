@@ -67,7 +67,14 @@ export function VideoThumbCard({ project, onOpen }: VideoThumbCardProps) {
         </span>
       </div>
       <div className="flex flex-col gap-3 p-4">
-        <h3 className="font-serif text-lg text-[#e8ecf0]">{project.title}</h3>
+        <div>
+          <h3 className="font-serif text-lg text-[#e8ecf0]">{project.title}</h3>
+          {project.client ? (
+            <p className="mt-1 text-[0.82rem] text-[#8a9bb0]">
+              For {project.client}
+            </p>
+          ) : null}
+        </div>
         <div className="flex flex-wrap gap-1.5">
           {project.badges.map((badge) => (
             <Badge

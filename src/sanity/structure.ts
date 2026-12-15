@@ -1,6 +1,7 @@
 import { orderableDocumentListDeskItem } from "@sanity/orderable-document-list";
 import type { StructureResolver } from "sanity/structure";
 import { ABOUT_PAGE_ID } from "@/sanity/schemaTypes/aboutPage";
+import { HOME_PAGE_ID } from "@/sanity/schemaTypes/homePage";
 import { VIDEO_CATEGORIES, getVideoCategoryMeta } from "@/lib/video";
 
 /* Video projects are split into one orderable list per category, because a
@@ -30,6 +31,15 @@ export const structure: StructureResolver = (S, context) =>
       ),
       S.divider(),
       S.listItem()
+        .title("Homepage")
+        .id("homePage")
+        .child(
+          S.document()
+            .schemaType("homePage")
+            .documentId(HOME_PAGE_ID)
+            .title("Homepage"),
+        ),
+      S.listItem()
         .title("About Page")
         .id("aboutPage")
         .child(
@@ -37,5 +47,13 @@ export const structure: StructureResolver = (S, context) =>
             .schemaType("aboutPage")
             .documentId(ABOUT_PAGE_ID)
             .title("About Page"),
+        ),
+      S.listItem()
+        .title("Gear Collection")
+        .id("gearItems")
+        .child(
+          S.documentTypeList("gearItem")
+            .title("Gear Collection")
+            .defaultOrdering([{ field: "order", direction: "asc" }]),
         ),
     ]);

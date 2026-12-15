@@ -83,6 +83,11 @@ export function VideoProjectGrid({ projects }: VideoProjectGridProps) {
                   <h2 id="video-modal-title" className="font-serif text-2xl">
                     {project.title}
                   </h2>
+                  {project.client ? (
+                    <p className="mt-1 text-sm text-[#8a9bb0]">
+                      For {project.client}
+                    </p>
+                  ) : null}
                 </div>
                 {/* These sit on the dark modal, so they carry their own light-on-dark
                     treatment rather than the outline variant's white fill. Stepping

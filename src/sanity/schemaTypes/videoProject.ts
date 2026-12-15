@@ -95,6 +95,13 @@ export const videoProjectType = defineType({
         "Superseded by dragging rows in the Narrative and Commercial lists. Still read for projects that have not been dragged yet.",
     }),
     defineField({
+      name: "client",
+      title: "Client",
+      type: "string",
+      description:
+        "Who the work was for, shown on the page. Leave empty to detect it from the title and description.",
+    }),
+    defineField({
       name: "badges",
       title: "Role badges",
       type: "array",

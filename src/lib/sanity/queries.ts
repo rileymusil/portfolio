@@ -2,9 +2,17 @@ import { groq } from "next-sanity";
 import type { PhotoCategory } from "@/lib/photography";
 import { sanityClient } from "@/lib/sanity/client";
 import { aboutFallback, mapAboutPage } from "@/lib/sanity/map-about";
+import { homeFallback, mapHomeSlides } from "@/lib/sanity/map-home";
 import { mapPhotoSessions } from "@/lib/sanity/map-session";
+import { gearPlaceholders, mapGearItems } from "@/lib/sanity/map-gear";
 import { mapVideoProjects } from "@/lib/sanity/map-video";
-import type { AboutPage, PhotoSession, VideoProject } from "@/lib/sanity/types";
+import type {
+  AboutPage,
+  GearItem,
+  HomeSlide,
+  PhotoSession,
+  VideoProject,
+} from "@/lib/sanity/types";
 import type { VideoCategory } from "@/lib/video";
 
 export const photoSessionsQuery = groq`
@@ -12,6 +20,7 @@ export const photoSessionsQuery = groq`
     _id,
     title,
     description,
+    client,
     category,
     "coverUrl": cover.asset->url,
     "coverAlt": cover.alt,
@@ -61,7 +70,19 @@ export const aboutPageQuery = groq`
     intro,
     pullQuote,
     stats[] { value, label },
-    press[] { outlet, headline, date, url, summary, featured },
+    press[] {
+      outlet,
+      headline,
+      date,
+      url,
+      summary,
+      featured,
+      "image": image {
+        "url": asset->url,
+        "alt": alt,
+        "lqip": asset->metadata.lqip
+      }
+    },
     "exhibit": exhibit {
       venue,
       location,
@@ -73,9 +94,40 @@ export const aboutPageQuery = groq`
         "lqip": asset->metadata.lqip
       }
     },
-    skillGroups[] { title, tags },
-    experience[] { role, organization, dates, bullets },
-    milestones[] { date, title, organization, type, bullets },
+    "chapters": chapters[] {
+      title,
+      organization,
+      startDate,
+      endDate,
+      text,
+      link { label, href },
+      "image": image {
+        "url": asset->url,
+        "alt": alt,
+        "lqip": asset->metadata.lqip
+      }
+    },
+    "rightNow": rightNow {
+      text,
+      roles,
+      links[] { label, href },
+      "image": image {
+        "url": asset->url,
+        "alt": alt,
+        "lqip": asset->metadata.lqip
+      }
+    },
+    "gearCover": gearCover {
+      "url": asset->url,
+      "alt": alt,
+      "lqip": asset->metadata.lqip
+    },
+    "firstGearPhoto": *[_type == "gearItem" && defined(photo.asset)] | order(order asc)[0].photo {
+      "url": asset->url,
+      "alt": alt,
+      "lqip": asset->metadata.lqip
+    },
+    experience[] { role, organization, dates, bullets, links[] { label, href } },
     "fieldPhotos": fieldPhotos[] {
       "url": asset->url,
       "alt": alt,
@@ -108,6 +160,53 @@ export async function getAboutPage(): Promise<AboutPage> {
   }
 }
 
+/* The homepage carousel: the newest press entry from the About page first,
+   then the slides set on the Homepage document. */
+export const homeSlidesQuery = groq`
+  {
+    "press": *[_type == "aboutPage" && _id == "aboutPage"][0].press[] {
+      outlet,
+      headline,
+      date,
+      url,
+      summary,
+      featured,
+      "image": image {
+        "url": asset->url,
+        "alt": alt,
+        "lqip": asset->metadata.lqip
+      }
+    },
+    "slides": *[_type == "homePage" && _id == "homePage"][0].slides[] {
+      tag,
+      headline,
+      text,
+      buttonLabel,
+      buttonHref,
+      "image": image {
+        "url": asset->url,
+        "alt": alt,
+        "lqip": asset->metadata.lqip
+      }
+    }
+  }
+`;
+
+export async function getHomeSlides(): Promise<HomeSlide[]> {
+  if (!sanityClient) {
+    return homeFallback;
+  }
+
+  try {
+    const doc: unknown = await sanityClient.fetch(homeSlidesQuery);
+    return mapHomeSlides(doc);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown error";
+    console.error(`Failed to load the homepage slides: ${message}`);
+    return homeFallback;
+  }
+}
+
 export const videoProjectsQuery = groq`
   *[_type == "videoProject" && category == $category] {
     _id,
@@ -124,6 +223,7 @@ export const videoProjectsQuery = groq`
       "lqip": asset->metadata.lqip
     },
     badges,
+    client,
     description,
     "stills": stills[] {
       "url": asset->url,
@@ -150,5 +250,36 @@ export async function getVideoProjects(
     const message = error instanceof Error ? error.message : "Unknown error";
     console.error(`Failed to load ${category} video projects: ${message}`);
     return [];
+  }
+}
+
+export const gearItemsQuery = groq`
+  *[_type == "gearItem"] | order(order asc, name asc) {
+    _id,
+    name,
+    category,
+    specs,
+    story,
+    usedOn[] { label, href },
+    "photo": photo {
+      "url": asset->url,
+      "alt": alt,
+      "lqip": asset->metadata.lqip
+    }
+  }
+`;
+
+export async function getGearItems(): Promise<GearItem[]> {
+  if (!sanityClient) {
+    return gearPlaceholders;
+  }
+
+  try {
+    const docs: unknown = await sanityClient.fetch(gearItemsQuery);
+    return mapGearItems(docs);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown error";
+    console.error(`Failed to load gear: ${message}`);
+    return gearPlaceholders;
   }
 }
