@@ -9,7 +9,7 @@ import { ClosingCta } from "@/components/organisms/ClosingCta";
 import { ExhibitSpotlight } from "@/components/organisms/ExhibitSpotlight";
 import { FeaturedIn } from "@/components/organisms/FeaturedIn";
 import { JourneyChapters } from "@/components/organisms/JourneyChapters";
-import { StatsRow } from "@/components/organisms/StatsRow";
+import { ClientList } from "@/components/organisms/ClientList";
 import { getAboutPage } from "@/lib/sanity/queries";
 import type { AboutPage } from "@/lib/sanity/types";
 
@@ -64,7 +64,7 @@ export function AboutContent({ initial }: AboutContentProps) {
       />
       <FeaturedIn press={about.press} />
       <div className="mx-auto flex max-w-[1100px] flex-col gap-20 px-[5%] py-14 md:gap-28 md:py-20">
-        <StatsRow stats={about.stats} />
+        <ClientList clients={about.clients} />
         <AboutIntro
           intro={about.intro}
           pullQuote={about.pullQuote}

@@ -114,25 +114,15 @@ describe("mapAboutPage new sections", () => {
     expect(about.heroImage).toBeNull();
   });
 
-  it("derives stats from the Sanity experience when none are entered", () => {
-    const about = mapAboutPage({
-      experience: [
-        { role: "Editor", organization: "Acme", dates: "Jan 2019 - Present" },
-      ],
-    });
+  it("falls back to the built-in client list", () => {
+    const about = mapAboutPage({ clients: [] });
 
-    expect(about.stats[0]).toEqual({
-      value: "2019",
-      label: "Behind the camera since",
-    });
+    expect(about.clients[0]?.name).toBe("The Kosmin Media Group");
   });
 
-  it("uses entered stats, press, chapters and exhibit when present", () => {
+  it("uses entered clients, press, chapters and exhibit when present", () => {
     const about = mapAboutPage({
-      stats: [
-        { value: "120+", label: "Events covered" },
-        { label: "no value" },
-      ],
+      clients: [{ name: "Acme", href: "/video/" }, { href: "/no-name/" }],
       press: [
         {
           outlet: "Paper",
@@ -166,7 +156,7 @@ describe("mapAboutPage new sections", () => {
       },
     });
 
-    expect(about.stats).toEqual([{ value: "120+", label: "Events covered" }]);
+    expect(about.clients).toEqual([{ name: "Acme", href: "/video/" }]);
     expect(about.press.map((p) => p.headline)).toEqual([
       "Newer story",
       "Older story",

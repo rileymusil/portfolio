@@ -1,5 +1,3 @@
-import type { AboutExperienceItem, AboutStat } from "@/lib/sanity/types";
-
 const MONTHS: Record<string, number> = {
   jan: 1,
   feb: 2,
@@ -88,40 +86,4 @@ export function chapterYears(start: string, end: string): string {
     return `${startYear} to present`;
   }
   return endYear ? monthYear(end) : "";
-}
-
-function isCurrent(dates: string): boolean {
-  return /present|current|now/i.test(dates);
-}
-
-/* Used until real numbers are entered in Sanity. Every figure is counted from
-   the experience list, so nothing on the page is made up. */
-export function deriveStats(experience: AboutExperienceItem[]): AboutStat[] {
-  const years = experience.flatMap((item) => {
-    const year = startYear(item.dates);
-    return year === null ? [] : [year];
-  });
-  const organizations = new Set(
-    experience.map((item) => item.organization.trim()).filter(Boolean),
-  );
-  const current = experience.filter((item) => isCurrent(item.dates)).length;
-
-  const stats: AboutStat[] = [];
-  if (years.length) {
-    stats.push({
-      value: String(Math.min(...years)),
-      label: "Behind the camera since",
-    });
-  }
-  if (organizations.size) {
-    stats.push({
-      value: String(organizations.size),
-      label: "Organizations I've created for",
-    });
-  }
-  if (current) {
-    stats.push({ value: String(current), label: "Current creative roles" });
-  }
-  stats.push({ value: "3", label: "Photos on permanent display" });
-  return stats;
 }

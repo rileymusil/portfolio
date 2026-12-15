@@ -2,6 +2,7 @@ import type { PortableTextBlock } from "@portabletext/types";
 import {
   aboutCopy,
   chaptersFallback,
+  clientsFallback,
   exhibitFallback,
   exhibitPhotosFallback,
   experience,
@@ -9,10 +10,11 @@ import {
   rightNowFallback,
   roleLinksFor,
 } from "@/lib/about";
-import { chapterYears, deriveStats } from "@/lib/about-timeline";
+import { chapterYears } from "@/lib/about-timeline";
 import { sizedSanityImageUrl } from "@/lib/sanity/image";
 import type {
   AboutChapter,
+  AboutClient,
   AboutExhibit,
   AboutExperienceItem,
   AboutImage,
@@ -20,7 +22,6 @@ import type {
   AboutPage,
   AboutPressItem,
   AboutRightNow,
-  AboutStat,
 } from "@/lib/sanity/types";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -66,7 +67,7 @@ export const aboutFallback: AboutPage = {
   headshot: { url: "/AboutPageHeadshot.jpg", alt: "Riley Musil" },
   intro: aboutCopy.intro.map(paragraph),
   pullQuote: aboutCopy.pullQuote,
-  stats: deriveStats(experience),
+  clients: clientsFallback,
   press: pressFallback,
   exhibit: { ...exhibitFallback, photos: exhibitPhotosFallback },
   chapters: chaptersFallback,
@@ -132,11 +133,10 @@ function toExperience(value: unknown): AboutExperienceItem[] {
   });
 }
 
-function toStats(value: unknown): AboutStat[] {
+function toClients(value: unknown): AboutClient[] {
   return records(value).flatMap((item) => {
-    const statValue = asString(item.value);
-    const label = asString(item.label);
-    return statValue && label ? [{ value: statValue, label }] : [];
+    const name = asString(item.name);
+    return name ? [{ name, href: asString(item.href) ?? "" }] : [];
   });
 }
 
@@ -249,7 +249,7 @@ export function mapAboutPage(doc: unknown): AboutPage {
   const finalRoles = roles.length ? roles : aboutFallback.experience;
   const honors = asStringList(doc.honors);
   const hobbies = asStringList(doc.hobbies);
-  const stats = toStats(doc.stats);
+  const clients = toClients(doc.clients);
   const chapters = toChapters(doc.chapters);
   const education = isRecord(doc.education)
     ? {
@@ -269,7 +269,7 @@ export function mapAboutPage(doc: unknown): AboutPage {
     headshot: toImage(doc.headshot, "Riley Musil") ?? aboutFallback.headshot,
     intro: intro.length ? intro : aboutFallback.intro,
     pullQuote: asString(doc.pullQuote) ?? "",
-    stats: stats.length ? stats : deriveStats(finalRoles),
+    clients: clients.length ? clients : aboutFallback.clients,
     press: mapPress(doc.press),
     exhibit: toExhibit(doc.exhibit),
     chapters: chapters.length ? chapters : aboutFallback.chapters,

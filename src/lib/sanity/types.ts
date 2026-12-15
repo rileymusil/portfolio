@@ -74,9 +74,10 @@ export interface AboutRightNow {
   links: AboutLink[];
 }
 
-export interface AboutStat {
-  value: string;
-  label: string;
+export interface AboutClient {
+  name: string;
+  /** Optional link to related work. */
+  href: string;
 }
 
 export interface AboutPressItem {
@@ -109,7 +110,7 @@ export interface AboutPage {
   headshot: AboutImage;
   intro: PortableTextBlock[];
   pullQuote: string;
-  stats: AboutStat[];
+  clients: AboutClient[];
   /** Newest first. */
   press: AboutPressItem[];
   exhibit: AboutExhibit;
