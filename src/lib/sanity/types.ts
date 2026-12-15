@@ -13,6 +13,8 @@ export interface GalleryImage {
 
 export interface PhotoSession {
   id: string;
+  /** URL segment for the session's own page; unique within its category. */
+  slug: string;
   title: string;
   description: string;
   category: PhotoCategory;
@@ -146,6 +148,8 @@ export interface VideoStill {
 
 export interface VideoProject {
   id: string;
+  /** URL segment for the project's own page; unique within its category. */
+  slug: string;
   number: string;
   title: string;
   category: VideoCategory;

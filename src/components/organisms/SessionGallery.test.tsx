@@ -13,6 +13,7 @@ const session: PhotoSession = {
   title: "Golden Hour",
   description: "Portraits at sunset.",
   client: "",
+  slug: "golden-hour",
   category: "portraits",
   cover: {
     alt: "Cover",

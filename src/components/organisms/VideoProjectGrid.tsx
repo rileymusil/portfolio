@@ -3,12 +3,15 @@
 import Image from "next/image";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { CopyLinkButton } from "@/components/atoms/CopyLinkButton";
 import { PortableDescription } from "@/components/molecules/PortableDescription";
 import { VideoPlayerFrame } from "@/components/molecules/VideoPlayerFrame";
 import { VideoThumbCard } from "@/components/molecules/VideoThumbCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { VideoProject } from "@/lib/sanity/types";
+import { videoProjectPath } from "@/lib/project-links";
+import { useProjectLink } from "@/lib/use-project-link";
 import { cn } from "@/lib/utils";
 
 /* 18px rather than the 16px default: at 16px the chevrons read as smudges
@@ -35,6 +38,11 @@ interface VideoProjectGridProps {
 export function VideoProjectGrid({ projects }: VideoProjectGridProps) {
   const [index, setIndex] = useState<number | null>(null);
   const project = index !== null ? projects[index] : null;
+  const category = projects[0]?.category ?? "commercial";
+
+  useProjectLink(projects, index, setIndex, `/video/${category}/`, (item) =>
+    videoProjectPath(item.category, item.slug),
+  );
 
   function close(): void {
     setIndex(null);
@@ -142,14 +150,20 @@ export function VideoProjectGrid({ projects }: VideoProjectGridProps) {
                   </Badge>
                 ))}
               </div>
-              <a
-                href={project.embed.watchUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-accent mb-4 inline-block text-xs tracking-wide underline underline-offset-4 hover:text-white"
-              >
-                Watch on {project.embed.label}
-              </a>
+              <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+                <a
+                  href={project.embed.watchUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-accent inline-block text-xs tracking-wide underline underline-offset-4 hover:text-white"
+                >
+                  Watch on {project.embed.label}
+                </a>
+                <CopyLinkButton
+                  path={videoProjectPath(project.category, project.slug)}
+                  className="text-accent hover:text-white"
+                />
+              </div>
               <PortableDescription
                 value={project.description}
                 className="[&_a]:text-accent space-y-3 text-sm leading-7 text-[#c5ced6] [&_a]:underline"

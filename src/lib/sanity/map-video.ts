@@ -1,4 +1,5 @@
 import type { PortableTextBlock } from "@portabletext/types";
+import { slugify, withSlugs } from "@/lib/project-slug";
 import { sizedSanityImageUrl } from "@/lib/sanity/image";
 import type {
   SanityVideoDoc,
@@ -157,6 +158,7 @@ export function mapVideoProject(
 
   return {
     id,
+    slug: slugify(title),
     number: displayNumber(index),
     title,
     category,
@@ -182,7 +184,7 @@ export function mapVideoProjects(docs: unknown[]): VideoProject[] {
       projects.push(project);
     }
   });
-  return projects;
+  return withSlugs(projects);
 }
 
 export function isSanityVideoDoc(value: unknown): value is SanityVideoDoc {
