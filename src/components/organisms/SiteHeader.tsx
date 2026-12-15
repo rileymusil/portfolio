@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Search } from "lucide-react";
 import { Logo } from "@/components/atoms/Logo";
 import { navLinks } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -18,10 +19,20 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-[100] flex items-center overflow-visible bg-white px-[5%] py-4 shadow-[0_2px_5px_rgba(0,0,0,0.05)] max-[680px]:relative">
       <Logo />
+      <Link
+        href="/search"
+        aria-label="Search my work"
+        className={cn(
+          "flex shrink-0 items-center p-1 text-[#333] transition hover:text-[#555] max-[680px]:ml-auto min-[681px]:order-last min-[681px]:ml-7",
+          pathname.startsWith("/search") && "text-primary",
+        )}
+      >
+        <Search className="size-[18px]" aria-hidden="true" />
+      </Link>
       <button
         type="button"
         className={cn(
-          "z-[1100] ml-auto hidden shrink-0 cursor-pointer flex-col justify-center gap-[5px] border-0 bg-transparent p-1 max-[680px]:flex",
+          "z-[1100] ml-3 hidden shrink-0 cursor-pointer flex-col justify-center gap-[5px] border-0 bg-transparent p-1 max-[680px]:flex",
           open && "open",
         )}
         aria-label="Toggle navigation"
@@ -53,7 +64,7 @@ export function SiteHeader() {
       </button>
       <nav
         aria-label="Primary"
-        className="min-[681px]:ml-auto max-[680px]:absolute max-[680px]:top-full max-[680px]:right-0 max-[680px]:left-0 max-[680px]:z-[999]"
+        className="max-[680px]:absolute max-[680px]:top-full max-[680px]:right-0 max-[680px]:left-0 max-[680px]:z-[999] min-[681px]:ml-auto"
       >
         <ul
           className={cn(
