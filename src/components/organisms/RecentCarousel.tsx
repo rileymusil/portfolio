@@ -17,7 +17,7 @@ function isExternal(href: string): boolean {
 }
 
 /* How long each slide stays before the carousel moves on by itself. */
-const AUTO_ADVANCE_MS = 6000;
+const AUTO_ADVANCE_MS = 10000;
 
 function isSanity(url: string): boolean {
   return url.startsWith("https://cdn.sanity.io/");
