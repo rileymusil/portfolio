@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   chapterYears,
-  deriveStats,
   formatFullDate,
   ordinal,
   parseStart,
@@ -34,41 +33,6 @@ describe("date formatting", () => {
   it("formats ISO dates as December 9th, 2026", () => {
     expect(formatFullDate("2026-12-09")).toBe("December 9th, 2026");
     expect(formatFullDate("soon")).toBe("soon");
-  });
-});
-
-describe("deriveStats", () => {
-  it("counts only what the experience list shows", () => {
-    const stats = deriveStats([
-      {
-        role: "A",
-        organization: "One",
-        dates: "May 2026 - Present",
-        bullets: [],
-        links: [],
-      },
-      {
-        role: "B",
-        organization: "Two",
-        dates: "Mar 2021 - Jul 2024",
-        bullets: [],
-        links: [],
-      },
-      {
-        role: "C",
-        organization: "One",
-        dates: "2025 - Present",
-        bullets: [],
-        links: [],
-      },
-    ]);
-
-    expect(stats).toEqual([
-      { value: "2021", label: "Behind the camera since" },
-      { value: "2", label: "Organizations I've created for" },
-      { value: "2", label: "Current creative roles" },
-      { value: "3", label: "Photos on permanent display" },
-    ]);
   });
 });
 

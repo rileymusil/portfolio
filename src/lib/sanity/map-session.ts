@@ -1,5 +1,6 @@
 import { isPhotoCategory } from "@/lib/photography";
 import { inferClient } from "@/lib/clients";
+import { slugify, withSlugs } from "@/lib/project-slug";
 import { sizedSanityImageUrl } from "@/lib/sanity/image";
 import type {
   GalleryImage,
@@ -64,6 +65,7 @@ export function mapPhotoSession(doc: unknown): PhotoSession | null {
 
   return {
     id,
+    slug: slugify(title),
     title,
     description: asString(doc.description) ?? "",
     category,
@@ -79,10 +81,12 @@ export function mapPhotoSession(doc: unknown): PhotoSession | null {
 }
 
 export function mapPhotoSessions(docs: unknown[]): PhotoSession[] {
-  return docs.flatMap((doc) => {
-    const session = mapPhotoSession(doc);
-    return session ? [session] : [];
-  });
+  return withSlugs(
+    docs.flatMap((doc) => {
+      const session = mapPhotoSession(doc);
+      return session ? [session] : [];
+    }),
+  );
 }
 
 export function isSanityPhotoDoc(value: unknown): value is SanityPhotoDoc {

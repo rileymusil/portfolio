@@ -25,13 +25,13 @@ export const slidesFallback: HomeSlide[] = [
   },
   {
     tag: "Photography",
-    headline: "Portrait sessions",
-    text: "Recent portraits, including a session for Wellspring Birth Center.",
+    headline: "Christmas portraits with Lilly",
+    text: "A holiday-themed shoot with my baby sister Lilly.",
     buttonLabel: "View gallery",
-    buttonHref: "/photography/portraits/",
+    buttonHref: "/photography/portraits/lilly-christmas-session/",
     image: {
-      url: "https://cdn.sanity.io/images/b2rn9uez/production/dd6d7247191c2cd37419d94cb3280f1541d48e45-4371x3278.jpg?w=1600&auto=format&q=82&fit=max",
-      alt: "Portrait from the Wellspring Birth Center session",
+      url: "https://cdn.sanity.io/images/b2rn9uez/production/4ebf825a5934a103fe4ecb1f296557f6a8c7dbcf-2953x3938.jpg?w=1600&auto=format&q=82&fit=max",
+      alt: "Christmas portrait of Lilly",
     },
   },
 ];

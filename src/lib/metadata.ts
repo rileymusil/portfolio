@@ -25,6 +25,8 @@ interface PageMetadataInput {
   description: string;
   /** Route path, e.g. "/photography/event". */
   path: string;
+  /** Absolute URL of a share image; defaults to the site image. */
+  image?: string;
 }
 
 /* Next replaces `openGraph` wholesale rather than merging it with the layout's,
@@ -33,8 +35,10 @@ export function pageMetadata({
   title,
   description,
   path,
+  image,
 }: PageMetadataInput): Metadata {
   const url = absoluteUrl(path);
+  const images = image ? [{ url: image }] : openGraphImage();
   const fullTitle = `${title}${TITLE_TEMPLATE_SUFFIX}`;
 
   return {
@@ -48,13 +52,13 @@ export function pageMetadata({
       title: fullTitle,
       description,
       url,
-      images: openGraphImage(),
+      images,
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description,
-      images: openGraphImage(),
+      images,
     },
   };
 }

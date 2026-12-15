@@ -13,6 +13,8 @@ export interface GalleryImage {
 
 export interface PhotoSession {
   id: string;
+  /** URL segment for the session's own page; unique within its category. */
+  slug: string;
   title: string;
   description: string;
   category: PhotoCategory;
@@ -74,9 +76,10 @@ export interface AboutRightNow {
   links: AboutLink[];
 }
 
-export interface AboutStat {
-  value: string;
-  label: string;
+export interface AboutClient {
+  name: string;
+  /** Optional link to related work. */
+  href: string;
 }
 
 export interface AboutPressItem {
@@ -109,7 +112,7 @@ export interface AboutPage {
   headshot: AboutImage;
   intro: PortableTextBlock[];
   pullQuote: string;
-  stats: AboutStat[];
+  clients: AboutClient[];
   /** Newest first. */
   press: AboutPressItem[];
   exhibit: AboutExhibit;
@@ -145,6 +148,8 @@ export interface VideoStill {
 
 export interface VideoProject {
   id: string;
+  /** URL segment for the project's own page; unique within its category. */
+  slug: string;
   number: string;
   title: string;
   category: VideoCategory;

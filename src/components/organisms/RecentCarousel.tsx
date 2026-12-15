@@ -17,7 +17,7 @@ function isExternal(href: string): boolean {
 }
 
 /* How long each slide stays before the carousel moves on by itself. */
-const AUTO_ADVANCE_MS = 6000;
+const AUTO_ADVANCE_MS = 10000;
 
 function isSanity(url: string): boolean {
   return url.startsWith("https://cdn.sanity.io/");
@@ -149,7 +149,7 @@ export function RecentCarousel({ initial }: RecentCarouselProps) {
                 key={`${slide.headline}-${index}`}
                 aria-roledescription="slide"
                 aria-label={`${index + 1} of ${slides.length}`}
-                className="bg-brand-navy grid w-full shrink-0 snap-start overflow-hidden rounded-[8px] text-white md:grid-cols-[3fr_2fr]"
+                className="bg-brand-navy grid w-full shrink-0 snap-start grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[8px] text-white md:grid-cols-[3fr_2fr]"
               >
                 <div className="bg-brand-mid relative aspect-[16/10] md:aspect-auto md:min-h-[420px]">
                   {slide.image ? (

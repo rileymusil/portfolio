@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { CopyLinkButton } from "@/components/atoms/CopyLinkButton";
 import { SessionCard } from "@/components/molecules/SessionCard";
+import { PhotoLightbox } from "@/components/organisms/PhotoLightbox";
 import {
   Dialog,
   DialogContent,
@@ -11,18 +12,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { photoSessionPath } from "@/lib/project-links";
 import type { PhotoSession } from "@/lib/sanity/types";
+import { useProjectLink } from "@/lib/use-project-link";
 
 export const GALLERY_DIALOG_ANIMATION_MS = 200;
 
 interface SessionGalleryProps {
   sessions: PhotoSession[];
-}
-
-function prefetchImage(url: string): void {
-  const image = new window.Image();
-  image.decoding = "async";
-  image.src = url;
 }
 
 export function SessionGallery({ sessions }: SessionGalleryProps) {
@@ -31,24 +28,21 @@ export function SessionGallery({ sessions }: SessionGalleryProps) {
   const [thumbsReady, setThumbsReady] = useState(false);
 
   const photos = activeSession?.photos ?? [];
-  const lightboxPhoto =
-    lightboxIndex !== null && photos[lightboxIndex]
-      ? photos[lightboxIndex]
-      : null;
   const sessionOpen = Boolean(activeSession);
+  const activeIndex = activeSession ? sessions.indexOf(activeSession) : -1;
+  const category = sessions[0]?.category ?? "portraits";
 
-  function closeLightbox(): void {
-    setLightboxIndex(null);
-  }
-
-  function navigateLightbox(direction: number): void {
-    if (lightboxIndex === null || photos.length === 0) {
-      return;
-    }
-    setLightboxIndex(
-      (lightboxIndex + direction + photos.length) % photos.length,
-    );
-  }
+  useProjectLink(
+    sessions,
+    activeIndex >= 0 ? activeIndex : null,
+    useCallback(
+      (index: number | null) =>
+        setActiveSession(index === null ? null : (sessions[index] ?? null)),
+      [sessions],
+    ),
+    `/photography/${category}/`,
+    (item) => photoSessionPath(item.category, item.slug),
+  );
 
   useEffect(() => {
     if (!sessionOpen) {
@@ -62,47 +56,6 @@ export function SessionGallery({ sessions }: SessionGalleryProps) {
 
     return () => window.clearTimeout(timeoutId);
   }, [sessionOpen]);
-
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent): void {
-      if (lightboxIndex === null) {
-        return;
-      }
-      if (event.key === "Escape") {
-        setLightboxIndex(null);
-      }
-      if (event.key === "ArrowLeft") {
-        setLightboxIndex((current) =>
-          current === null
-            ? current
-            : (current - 1 + photos.length) % photos.length,
-        );
-      }
-      if (event.key === "ArrowRight") {
-        setLightboxIndex((current) =>
-          current === null ? current : (current + 1) % photos.length,
-        );
-      }
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [lightboxIndex, photos.length]);
-
-  useEffect(() => {
-    if (lightboxIndex === null || photos.length < 2) {
-      return;
-    }
-
-    const next = photos[(lightboxIndex + 1) % photos.length];
-    const previous =
-      photos[(lightboxIndex - 1 + photos.length) % photos.length];
-    if (next) {
-      prefetchImage(next.fullUrl);
-    }
-    if (previous && previous !== next) {
-      prefetchImage(previous.fullUrl);
-    }
-  }, [lightboxIndex, photos]);
 
   if (sessions.length === 0) {
     return (
@@ -146,6 +99,15 @@ export function SessionGallery({ sessions }: SessionGalleryProps) {
                 For {activeSession.client}
               </p>
             ) : null}
+            {activeSession ? (
+              <CopyLinkButton
+                path={photoSessionPath(
+                  activeSession.category,
+                  activeSession.slug,
+                )}
+                className="text-primary w-fit"
+              />
+            ) : null}
             {activeSession?.description ? (
               <DialogDescription>{activeSession.description}</DialogDescription>
             ) : (
@@ -181,64 +143,11 @@ export function SessionGallery({ sessions }: SessionGalleryProps) {
         </DialogContent>
       </Dialog>
 
-      <Dialog
-        open={lightboxIndex !== null}
-        onOpenChange={(open) => {
-          if (!open) {
-            closeLightbox();
-          }
-        }}
-      >
-        <DialogContent
-          showCloseButton={false}
-          overlayClassName="z-[9500] bg-[rgba(10,14,18,0.97)]"
-          className="top-0 left-0 z-[9500] flex h-svh w-screen max-w-none translate-x-0 translate-y-0 items-center justify-center gap-4 border-0 bg-transparent p-0 shadow-none sm:max-w-none"
-          aria-describedby={undefined}
-        >
-          <DialogTitle className="sr-only">Photo viewer</DialogTitle>
-          <button
-            type="button"
-            className="absolute inset-0 cursor-default"
-            aria-label="Close photo viewer"
-            onClick={closeLightbox}
-          />
-          <button
-            type="button"
-            onClick={closeLightbox}
-            className="absolute top-5 right-6 z-2 flex size-[42px] items-center justify-center rounded-full border border-white/40 text-white hover:bg-white/20"
-            aria-label="Close"
-          >
-            <X className="size-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => navigateLightbox(-1)}
-            className="hover:bg-brand-mid relative z-1 flex size-11 shrink-0 items-center justify-center rounded-full border border-[#ddd] bg-white text-[#333] hover:text-white"
-            aria-label="Previous photo"
-          >
-            <ChevronLeft className="size-5" />
-          </button>
-          {lightboxPhoto ? (
-            <img
-              src={lightboxPhoto.fullUrl}
-              alt={lightboxPhoto.alt}
-              decoding="async"
-              className="relative z-1 mx-auto max-h-[84vh] max-w-full min-w-0 rounded-md object-contain shadow-2xl"
-            />
-          ) : null}
-          <button
-            type="button"
-            onClick={() => navigateLightbox(1)}
-            className="hover:bg-brand-mid relative z-1 flex size-11 shrink-0 items-center justify-center rounded-full border border-[#ddd] bg-white text-[#333] hover:text-white"
-            aria-label="Next photo"
-          >
-            <ChevronRight className="size-5" />
-          </button>
-          <p className="pointer-events-none absolute bottom-6 font-sans text-white">
-            {(lightboxIndex ?? 0) + 1} / {photos.length}
-          </p>
-        </DialogContent>
-      </Dialog>
+      <PhotoLightbox
+        photos={photos}
+        index={lightboxIndex}
+        onIndexChange={setLightboxIndex}
+      />
     </>
   );
 }

@@ -6,12 +6,15 @@ interface VideoPlayerFrameProps {
   embed: VideoEmbed;
   title: string;
   className?: string;
+  /** Start playing on load; right for a pop-up the visitor just opened. */
+  autoplay?: boolean;
 }
 
 export function VideoPlayerFrame({
   embed,
   title,
   className,
+  autoplay = true,
 }: VideoPlayerFrameProps) {
   const portrait = embed.orientation === "portrait";
 
@@ -29,7 +32,7 @@ export function VideoPlayerFrame({
       )}
     >
       <iframe
-        src={withAutoplay(embed)}
+        src={autoplay ? withAutoplay(embed) : embed.embedUrl}
         title={title}
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
         referrerPolicy="strict-origin-when-cross-origin"

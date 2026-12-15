@@ -69,7 +69,7 @@ export const aboutPageQuery = groq`
     },
     intro,
     pullQuote,
-    stats[] { value, label },
+    clients[] { name, href },
     press[] {
       outlet,
       headline,

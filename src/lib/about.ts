@@ -1,5 +1,6 @@
 import type {
   AboutChapter,
+  AboutClient,
   AboutExperienceItem,
   AboutLink,
   AboutPressItem,
@@ -229,3 +230,19 @@ export const rightNowFallback: AboutRightNow = {
   },
   links: [],
 };
+
+/* Who Riley has worked with, shown near the top of the About page. Used until
+   a list is entered in Sanity (About Page > Clients & Education). */
+export const clientsFallback: AboutClient[] = [
+  { name: "The Kosmin Media Group", href: "/video/commercial/" },
+  { name: "Wellspring Birth Center", href: "/photography/portraits/" },
+  { name: "Association of Texas Midwives", href: "/video/commercial/" },
+  {
+    name: "East Montgomery County Improvement District",
+    href: "/video/commercial/",
+  },
+  { name: "PolyTrackers", href: "" },
+  { name: "STX Network Royal Rangers", href: "/video/narrative/" },
+  { name: "Lone Star College Kingwood", href: "/video/commercial/" },
+  { name: "North Central Church", href: "/video/commercial/" },
+];

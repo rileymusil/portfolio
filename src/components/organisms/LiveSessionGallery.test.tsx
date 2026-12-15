@@ -14,6 +14,7 @@ const session = {
   title: "Golden Hour",
   description: "Portraits at sunset.",
   client: "",
+  slug: "golden-hour",
   category: "portraits" as const,
   cover: {
     alt: "Cover",
