@@ -16,6 +16,9 @@ function isExternal(href: string): boolean {
   return /^https?:\/\//.test(href);
 }
 
+/* How long each slide stays before the carousel moves on by itself. */
+const AUTO_ADVANCE_MS = 6000;
+
 function isSanity(url: string): boolean {
   return url.startsWith("https://cdn.sanity.io/");
 }
@@ -26,6 +29,7 @@ function isSanity(url: string): boolean {
 export function RecentCarousel({ initial }: RecentCarouselProps) {
   const [slides, setSlides] = useState<HomeSlide[]>(initial);
   const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
   const track = useRef<HTMLDivElement>(null);
 
   /* Prerendered with the build's slides, then refreshed so a new article or
@@ -66,6 +70,27 @@ export function RecentCarousel({ initial }: RecentCarouselProps) {
     element.scrollTo({ left: next * element.clientWidth, behavior: "smooth" });
   }
 
+  /* Moves to the next slide every few seconds. The timer restarts whenever
+     the slide changes, so a manual swipe or click gets the full time too. It
+     holds while the visitor hovers, focuses or touches the carousel, while the
+     tab is hidden, and for anyone who has asked their device to reduce
+     motion. */
+  useEffect(() => {
+    if (paused || slides.length < 2) {
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    const id = window.setTimeout(() => {
+      if (document.visibilityState === "visible") {
+        goTo(active + 1);
+      }
+    }, AUTO_ADVANCE_MS);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, paused, slides.length]);
+
   if (!slides.length) {
     return null;
   }
@@ -75,6 +100,16 @@ export function RecentCarousel({ initial }: RecentCarouselProps) {
       aria-roledescription="carousel"
       aria-label="Recent"
       className="bg-white px-5 py-14 md:py-20"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setPaused(false);
+        }
+      }}
+      onTouchStart={() => setPaused(true)}
+      onTouchEnd={() => setPaused(false)}
     >
       <div className="mx-auto max-w-[1100px]">
         <div className="mb-6 flex items-end justify-between">
