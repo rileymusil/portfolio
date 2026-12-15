@@ -5,7 +5,9 @@ import { SiteHeader } from "@/components/organisms/SiteHeader";
 test("renders primary navigation links", () => {
   render(<SiteHeader />);
 
-  expect(screen.getByRole("navigation", { name: /primary/i })).toBeInTheDocument();
+  expect(
+    screen.getByRole("navigation", { name: /primary/i }),
+  ).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /^video$/i })).toHaveAttribute(
     "href",
     "/video",
@@ -24,12 +26,16 @@ test("renders primary navigation links", () => {
   );
 });
 
-test("pins the hamburger to the top-right of the header", () => {
+test("pins search and the hamburger to the top-right of the header", () => {
   render(<SiteHeader />);
 
-  expect(screen.getByRole("button", { name: /toggle navigation/i })).toHaveClass(
-    "ml-auto",
-  );
+  const search = screen.getByRole("link", { name: /search my work/i });
+  const toggle = screen.getByRole("button", { name: /toggle navigation/i });
+  expect(search).toHaveAttribute("href", "/search");
+  expect(search).toHaveClass("max-[680px]:ml-auto");
+  expect(
+    search.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
   expect(screen.getByRole("navigation", { name: /primary/i })).toHaveClass(
     "max-[680px]:absolute",
   );
