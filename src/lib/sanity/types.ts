@@ -78,8 +78,8 @@ export interface AboutRightNow {
 
 export interface AboutClient {
   name: string;
-  /** Optional link to related work. */
-  href: string;
+  /** Null shows the name as text instead. */
+  logo: AboutImage | null;
 }
 
 export interface AboutPressItem {
@@ -136,6 +136,8 @@ export interface HomeSlide {
   buttonLabel: string;
   buttonHref: string;
   image: AboutImage | null;
+  /** CSS object-position for the image, from its Sanity hotspot. */
+  focus: string;
 }
 
 export interface VideoStill {

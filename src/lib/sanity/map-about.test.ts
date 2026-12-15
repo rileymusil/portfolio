@@ -118,11 +118,15 @@ describe("mapAboutPage new sections", () => {
     const about = mapAboutPage({ clients: [] });
 
     expect(about.clients[0]?.name).toBe("The Kosmin Media Group");
+    expect(about.clients[0]?.logo?.url).toBe("/clients/kosmin-media-group.png");
   });
 
   it("uses entered clients, press, chapters and exhibit when present", () => {
     const about = mapAboutPage({
-      clients: [{ name: "Acme", href: "/video/" }, { href: "/no-name/" }],
+      clients: [
+        { name: "Acme" },
+        { logo: { url: "https://cdn.sanity.io/x.png" } },
+      ],
       press: [
         {
           outlet: "Paper",
@@ -156,7 +160,7 @@ describe("mapAboutPage new sections", () => {
       },
     });
 
-    expect(about.clients).toEqual([{ name: "Acme", href: "/video/" }]);
+    expect(about.clients).toEqual([{ name: "Acme", logo: null }]);
     expect(about.press.map((p) => p.headline)).toEqual([
       "Newer story",
       "Older story",

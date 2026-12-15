@@ -231,18 +231,19 @@ export const rightNowFallback: AboutRightNow = {
   links: [],
 };
 
-/* Who Riley has worked with, shown near the top of the About page. Used until
-   a list is entered in Sanity (About Page > Clients & Education). */
+/* Who Riley has worked with, shown as a row of logos near the top of the About
+   page. Used until a list is entered in Sanity (About Page > Clients &
+   Education). The logo files are in public/clients. */
 export const clientsFallback: AboutClient[] = [
-  { name: "The Kosmin Media Group", href: "/video/commercial/" },
-  { name: "Wellspring Birth Center", href: "/photography/portraits/" },
-  { name: "Association of Texas Midwives", href: "/video/commercial/" },
-  {
-    name: "East Montgomery County Improvement District",
-    href: "/video/commercial/",
-  },
-  { name: "PolyTrackers", href: "" },
-  { name: "STX Network Royal Rangers", href: "/video/narrative/" },
-  { name: "Lone Star College Kingwood", href: "/video/commercial/" },
-  { name: "North Central Church", href: "/video/commercial/" },
-];
+  ["The Kosmin Media Group", "kosmin-media-group"],
+  ["Wellspring Birth Center", "wellspring-birth-center"],
+  ["Association of Texas Midwives", "association-of-texas-midwives"],
+  ["East Montgomery County Improvement District", "emcid"],
+  ["PolyTrackers", "polytrackers"],
+  ["STX Network Royal Rangers", "royal-rangers"],
+  ["Lone Star College Kingwood", "lone-star-college"],
+  ["North Central Church", "north-central-church"],
+].map(([name, file]) => ({
+  name: name!,
+  logo: { url: `/clients/${file}.png`, alt: `${name} logo` },
+}));

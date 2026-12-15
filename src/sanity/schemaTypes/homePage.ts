@@ -56,6 +56,8 @@ export const homePageType = defineType({
               name: "image",
               title: "Image",
               type: "image",
+              description:
+                "Click the crop icon and set the hotspot on the subject so it stays in frame.",
               options: { hotspot: true },
               components: { input: CompressedImageInput },
               fields: [

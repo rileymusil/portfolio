@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { FadeIn } from "@/components/atoms/FadeIn";
 import type { AboutClient } from "@/lib/sanity/types";
 
@@ -6,8 +5,8 @@ interface ClientListProps {
   clients: AboutClient[];
 }
 
-/* A plain line of the organizations Riley has worked with. Names with a link
-   go to related work on the site. */
+/* A row of logos for the organizations Riley has worked with. A client with no
+   logo shows its name instead. */
 export function ClientList({ clients }: ClientListProps) {
   if (!clients.length) {
     return null;
@@ -22,32 +21,25 @@ export function ClientList({ clients }: ClientListProps) {
         <h2 id="clients" className="text-[0.95rem] text-[#777]">
           Worked with
         </h2>
-        <ul className="mx-auto mt-4 flex max-w-[900px] flex-wrap justify-center gap-x-8 gap-y-2 md:gap-y-3">
+        <ul className="mx-auto mt-6 grid max-w-[960px] grid-cols-2 items-center justify-items-center gap-x-6 gap-y-8 sm:grid-cols-4">
           {clients.map((client) => (
             <li
               key={client.name}
-              className="text-primary font-serif text-[1rem] md:text-[1.25rem]"
+              className="flex h-14 w-full items-center justify-center md:h-16"
             >
-              {client.href ? (
-                /^https?:\/\//.test(client.href) ? (
-                  <a
-                    href={client.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-brass transition"
-                  >
-                    {client.name}
-                  </a>
-                ) : (
-                  <Link
-                    href={client.href}
-                    className="hover:text-brass transition"
-                  >
-                    {client.name}
-                  </Link>
-                )
+              {client.logo ? (
+                <img
+                  src={client.logo.url}
+                  alt={client.logo.alt || client.name}
+                  title={client.name}
+                  loading="lazy"
+                  decoding="async"
+                  className="max-h-full w-auto max-w-[150px] object-contain"
+                />
               ) : (
-                client.name
+                <span className="text-primary font-serif text-[1rem] md:text-[1.1rem]">
+                  {client.name}
+                </span>
               )}
             </li>
           ))}
