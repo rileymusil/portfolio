@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { CopyLinkButton } from "@/components/atoms/CopyLinkButton";
 import { PortableDescription } from "@/components/molecules/PortableDescription";
@@ -37,10 +37,17 @@ interface VideoProjectGridProps {
 
 export function VideoProjectGrid({ projects }: VideoProjectGridProps) {
   const [index, setIndex] = useState<number | null>(null);
-  const project = index !== null ? projects[index] : null;
+  const [role, setRole] = useState<string | null>(null);
+  const roles = useMemo(() => roleFilters(projects), [projects]);
+  const visible = useMemo(
+    () =>
+      role ? projects.filter((item) => item.badges.includes(role)) : projects,
+    [projects, role],
+  );
+  const project = index !== null ? (visible[index] ?? null) : null;
   const category = projects[0]?.category ?? "commercial";
 
-  useProjectLink(projects, index, setIndex, `/video/${category}/`, (item) =>
+  useProjectLink(visible, index, setIndex, `/video/${category}/`, (item) =>
     videoProjectPath(item.category, item.slug),
   );
 
@@ -52,13 +59,40 @@ export function VideoProjectGrid({ projects }: VideoProjectGridProps) {
     if (index === null) {
       return;
     }
-    setIndex((index + direction + projects.length) % projects.length);
+    setIndex((index + direction + visible.length) % visible.length);
   }
 
   return (
     <>
+      {roles.length > 1 ? (
+        <div
+          role="group"
+          aria-label="Filter by role"
+          className="mb-8 flex flex-wrap gap-2"
+        >
+          {[null, ...roles].map((option) => (
+            <button
+              key={option ?? "all"}
+              type="button"
+              aria-pressed={role === option}
+              onClick={() => {
+                setIndex(null);
+                setRole(option);
+              }}
+              className={cn(
+                "rounded-full border px-4 py-1.5 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none",
+                role === option
+                  ? "text-brand-navy border-white bg-white"
+                  : "border-white/30 text-[#e8ecf0] hover:border-white/60 hover:text-white",
+              )}
+            >
+              {option ?? "All"}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
-        {projects.map((item, itemIndex) => (
+        {visible.map((item, itemIndex) => (
           <VideoThumbCard
             key={item.id}
             project={item}
@@ -203,4 +237,26 @@ export function VideoProjectGrid({ projects }: VideoProjectGridProps) {
       ) : null}
     </>
   );
+}
+
+/* Tags that describe the project rather than Riley's role on it. */
+const NON_ROLE_TAGS = new Set([
+  "Top Submission",
+  "Short Film",
+  "Event Coverage",
+]);
+
+/* Role tags used on at least two projects, most common first, so a filter
+   never leads to a single card. */
+function roleFilters(projects: VideoProject[]): string[] {
+  const counts = new Map<string, number>();
+  for (const item of projects) {
+    for (const badge of new Set(item.badges)) {
+      counts.set(badge, (counts.get(badge) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()]
+    .filter(([badge, count]) => count >= 2 && !NON_ROLE_TAGS.has(badge))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([badge]) => badge);
 }
