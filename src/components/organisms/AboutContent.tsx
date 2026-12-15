@@ -81,12 +81,17 @@ export function AboutContent({ initial }: AboutContentProps) {
           <JourneyChapters
             chapters={about.chapters}
             rightNow={about.rightNow}
+            aside={<GearTile cover={about.gearCover} />}
           />
           <div className="mt-10">
             <AllRoles roles={about.experience} />
           </div>
         </div>
-        <GearTile cover={about.gearCover} />
+        {/* On phones the tile sits after All roles; desktop shows it
+            beside the Right now card instead. */}
+        <div className="lg:hidden">
+          <GearTile cover={about.gearCover} />
+        </div>
       </div>
       <ClosingCta headline={about.closingHeadline} text={about.closingText} />
     </>
