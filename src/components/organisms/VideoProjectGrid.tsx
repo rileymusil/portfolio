@@ -239,6 +239,13 @@ export function VideoProjectGrid({ projects }: VideoProjectGridProps) {
   );
 }
 
+/* Tags that describe the project rather than Riley's role on it. */
+const NON_ROLE_TAGS = new Set([
+  "Top Submission",
+  "Short Film",
+  "Event Coverage",
+]);
+
 /* Role tags used on at least two projects, most common first, so a filter
    never leads to a single card. */
 function roleFilters(projects: VideoProject[]): string[] {
@@ -249,7 +256,7 @@ function roleFilters(projects: VideoProject[]): string[] {
     }
   }
   return [...counts.entries()]
-    .filter(([, count]) => count >= 2)
+    .filter(([badge, count]) => count >= 2 && !NON_ROLE_TAGS.has(badge))
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([badge]) => badge);
 }
