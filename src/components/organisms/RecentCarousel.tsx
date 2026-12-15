@@ -158,6 +158,7 @@ export function RecentCarousel({ initial }: RecentCarouselProps) {
                       alt={slide.image.alt}
                       fill
                       className="object-cover"
+                      style={{ objectPosition: slide.focus }}
                       sizes="(max-width: 768px) 100vw, 660px"
                       priority={index === 0}
                       unoptimized={!isSanity(slide.image.url)}

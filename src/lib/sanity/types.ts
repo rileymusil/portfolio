@@ -136,6 +136,8 @@ export interface HomeSlide {
   buttonLabel: string;
   buttonHref: string;
   image: AboutImage | null;
+  /** CSS object-position for the image, from its Sanity hotspot. */
+  focus: string;
 }
 
 export interface VideoStill {

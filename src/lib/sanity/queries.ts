@@ -186,7 +186,8 @@ export const homeSlidesQuery = groq`
       "image": image {
         "url": asset->url,
         "alt": alt,
-        "lqip": asset->metadata.lqip
+        "lqip": asset->metadata.lqip,
+        hotspot
       }
     }
   }
