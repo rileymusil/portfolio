@@ -78,8 +78,8 @@ export interface AboutRightNow {
 
 export interface AboutClient {
   name: string;
-  /** Optional link to related work. */
-  href: string;
+  /** Null shows the name as text instead. */
+  logo: AboutImage | null;
 }
 
 export interface AboutPressItem {

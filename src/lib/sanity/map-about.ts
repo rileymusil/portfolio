@@ -136,7 +136,7 @@ function toExperience(value: unknown): AboutExperienceItem[] {
 function toClients(value: unknown): AboutClient[] {
   return records(value).flatMap((item) => {
     const name = asString(item.name);
-    return name ? [{ name, href: asString(item.href) ?? "" }] : [];
+    return name ? [{ name, logo: toImage(item.logo, `${name} logo`) }] : [];
   });
 }
 

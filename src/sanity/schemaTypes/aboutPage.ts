@@ -203,7 +203,7 @@ export const aboutPageType = defineType({
       type: "array",
       group: "timeline",
       description:
-        "Who you've worked with, listed near the top of the About page in this order. Leave empty to use the built-in list.",
+        "Who you've worked with, shown as a row of logos near the top of the About page, in this order. Leave empty to use the built-in list.",
       of: [
         defineArrayMember({
           type: "object",
@@ -216,14 +216,19 @@ export const aboutPageType = defineType({
               validation: (rule) => rule.required(),
             }),
             defineField({
-              name: "href",
-              title: "Link (optional)",
-              type: "string",
+              name: "logo",
+              title: "Logo",
+              type: "image",
               description:
-                "A page on this site with work for them (/video/commercial/) or a full URL.",
+                "A PNG with a transparent or white background works best. Without a logo, the name shows as text.",
+              /* The plain input on purpose: the compressing one turns large
+                 PNGs into JPEGs, which would lose a logo's transparency. */
+              fields: [
+                defineField({ name: "alt", title: "Alt text", type: "string" }),
+              ],
             }),
           ],
-          preview: { select: { title: "name", subtitle: "href" } },
+          preview: { select: { title: "name", media: "logo" } },
         }),
       ],
     }),

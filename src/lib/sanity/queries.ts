@@ -69,7 +69,10 @@ export const aboutPageQuery = groq`
     },
     intro,
     pullQuote,
-    clients[] { name, href },
+    clients[] {
+      name,
+      "logo": logo { "url": asset->url, "alt": alt, "lqip": asset->metadata.lqip }
+    },
     press[] {
       outlet,
       headline,
