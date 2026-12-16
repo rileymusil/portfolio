@@ -36,6 +36,40 @@ export const gearStarterList: Array<
       "DSLR, 15.1 MP APS-C sensor, 1080p video. Runs Magic Lantern, which adds manual exposure control in video, focus peaking, zebras, false color, histograms and an intervalometer.",
   },
   {
+    name: "GoPro HERO",
+    image: "/gear/gopro-hero.jpg",
+    category: "Cameras",
+    specs:
+      "Action camera, 1080p video at 30 fps, 5 MP photos, waterproof housing",
+  },
+  {
+    name: "Canon F-1",
+    image: "/gear/canon-f-1.jpg",
+    category: "Cameras",
+    specs:
+      "35mm film SLR, Canon FD mount, mechanical shutter from 1 s to 1/2000 s",
+  },
+  {
+    name: "Sony Cyber-shot DSC-H300",
+    image: "/gear/sony-dsc-h300.jpg",
+    category: "Cameras",
+    specs: "Bridge camera, 20.1 MP sensor, 35x optical zoom, 720p video",
+  },
+  {
+    name: "Sony DCR-TRV725E",
+    image: "/gear/sony-dcr-trv725e.jpg",
+    category: "Cameras",
+    specs:
+      "Digital8 camcorder, 18x optical zoom, also plays Hi8 and Video8 tapes",
+  },
+  {
+    name: "Sony DCR-TRV17E",
+    image: "/gear/sony-dcr-trv17e.jpg",
+    category: "Cameras",
+    specs:
+      "MiniDV camcorder, Carl Zeiss 10x optical zoom, NightShot, 3.5-inch LCD",
+  },
+  {
     name: "Canon EF 50mm f/1.8 STM",
     image: "/gear/canon-ef-50mm-f1-8-stm.jpg",
     category: "Lenses",
