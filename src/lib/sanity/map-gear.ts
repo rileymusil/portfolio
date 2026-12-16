@@ -51,6 +51,7 @@ export const gearStarterList: Array<
   },
   {
     name: "Sony Cyber-shot DSC-H300",
+    image: "/gear/sony-dsc-h300.jpg",
     category: "Cameras",
     specs: "Bridge camera, 20.1 MP sensor, 35x optical zoom, 720p video",
   },
