@@ -56,6 +56,18 @@ export const gearStarterList: Array<
     specs: "Bridge camera, 20.1 MP sensor, 35x optical zoom, 720p video",
   },
   {
+    name: "Sony DCR-TRV725E",
+    category: "Cameras",
+    specs:
+      "Digital8 camcorder, 18x optical zoom, also plays Hi8 and Video8 tapes",
+  },
+  {
+    name: "Sony DCR-TRV17E",
+    category: "Cameras",
+    specs:
+      "MiniDV camcorder, Carl Zeiss 10x optical zoom, NightShot, 3.5-inch LCD",
+  },
+  {
     name: "Canon EF 50mm f/1.8 STM",
     image: "/gear/canon-ef-50mm-f1-8-stm.jpg",
     category: "Lenses",
