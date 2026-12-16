@@ -73,7 +73,12 @@ export const aboutFallback: AboutPage = {
   chapters: chaptersFallback,
   rightNow: rightNowFallback,
   experience,
-  gearCover: null,
+  /* A collage of four items from public/gear, until a cover is set in Studio
+     or the Gear Collection has a photo. */
+  gearCover: {
+    url: "/gear/collection-cover.jpg",
+    alt: "Riley Musil's camera, lens, microphone and recorder",
+  },
   fieldPhotos: aboutCopy.fieldPhotos.map((photo) => ({
     url: photo.src,
     alt: photo.alt,
@@ -278,7 +283,8 @@ export function mapAboutPage(doc: unknown): AboutPage {
     fieldPhotos: fieldPhotos.length ? fieldPhotos : aboutFallback.fieldPhotos,
     gearCover:
       toImage(doc.gearCover, "Riley Musil's camera gear") ??
-      toImage(doc.firstGearPhoto, "Riley Musil's camera gear"),
+      toImage(doc.firstGearPhoto, "Riley Musil's camera gear") ??
+      aboutFallback.gearCover,
     education,
     honors: honors.length ? honors : aboutFallback.honors,
     hobbies: hobbies.length ? hobbies : aboutFallback.hobbies,
