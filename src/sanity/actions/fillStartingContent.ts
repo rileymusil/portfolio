@@ -144,9 +144,9 @@ async function fillAbout(client: SanityClient): Promise<string[]> {
         _key: key(),
         _type: "chapter",
         title: "Photographer and media",
-        organization: "The Kosmin Media Group (Kingwood.com)",
+        organization: "Kosmin Media Group (Kingwood.com)",
         startDate: "2026-06-01",
-        text: "I shoot photos and video for The Kosmin Media Group (Kingwood.com), so doing what I love is now my main job.",
+        text: "I shoot photos and video for Kosmin Media Group serving as their Multi-Media Content and Community Strategist.",
         ...(kosmin ? { image: kosmin } : {}),
       },
       {

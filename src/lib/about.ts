@@ -195,9 +195,9 @@ export const chaptersFallback: AboutChapter[] = [
   },
   {
     title: "Photographer and media",
-    organization: "The Kosmin Media Group (Kingwood.com)",
+    organization: "Kosmin Media Group (Kingwood.com)",
     years: "2026 to present",
-    text: "I shoot photos and video for The Kosmin Media Group (Kingwood.com), so doing what I love is now my main job.",
+    text: "I shoot photos and video for Kosmin Media Group serving as their Multi-Media Content and Community Strategist.",
     image: {
       url: "/AboutPage2.jpg",
       alt: "Riley Musil shooting with a camera",
