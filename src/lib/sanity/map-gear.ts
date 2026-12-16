@@ -43,6 +43,18 @@ export const gearStarterList: Array<
       "Action camera, 1080p video at 30 fps, 5 MP photos, waterproof housing",
   },
   {
+    name: "Canon F-1",
+    image: "/gear/canon-f-1.jpg",
+    category: "Cameras",
+    specs:
+      "35mm film SLR, Canon FD mount, mechanical shutter from 1 s to 1/2000 s",
+  },
+  {
+    name: "Sony Cyber-shot DSC-H300",
+    category: "Cameras",
+    specs: "Bridge camera, 20.1 MP sensor, 35x optical zoom, 720p video",
+  },
+  {
     name: "Canon EF 50mm f/1.8 STM",
     image: "/gear/canon-ef-50mm-f1-8-stm.jpg",
     category: "Lenses",
