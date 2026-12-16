@@ -36,6 +36,13 @@ export const gearStarterList: Array<
       "DSLR, 15.1 MP APS-C sensor, 1080p video. Runs Magic Lantern, which adds manual exposure control in video, focus peaking, zebras, false color, histograms and an intervalometer.",
   },
   {
+    name: "GoPro HERO",
+    image: "/gear/gopro-hero.jpg",
+    category: "Cameras",
+    specs:
+      "Action camera, 1080p video at 30 fps, 5 MP photos, waterproof housing",
+  },
+  {
     name: "Canon EF 50mm f/1.8 STM",
     image: "/gear/canon-ef-50mm-f1-8-stm.jpg",
     category: "Lenses",
