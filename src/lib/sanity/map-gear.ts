@@ -22,16 +22,18 @@ export const gearStarterList: Array<
   }
 > = [
   {
-    name: "Canon EOS M (red)",
+    name: "Canon EOS M",
     image: "/gear/canon-eos-m.jpg",
     category: "Cameras",
-    specs: "Mirrorless, 18 MP APS-C sensor, 1080p video",
+    specs:
+      "Mirrorless, 18 MP APS-C sensor, 1080p video. Runs Magic Lantern, which adds RAW video recording, focus peaking, zebras, false color, histograms and an intervalometer.",
   },
   {
     name: "Canon EOS Rebel T1i",
     image: "/gear/canon-eos-rebel-t1i.jpg",
     category: "Cameras",
-    specs: "DSLR, 15.1 MP APS-C sensor, 1080p video",
+    specs:
+      "DSLR, 15.1 MP APS-C sensor, 1080p video. Runs Magic Lantern, which adds manual exposure control in video, focus peaking, zebras, false color, histograms and an intervalometer.",
   },
   {
     name: "Canon EF 50mm f/1.8 STM",
@@ -82,7 +84,7 @@ export const gearStarterList: Array<
     specs: "USB condenser microphone with four pickup patterns",
   },
   {
-    name: "Blue Snowball iCE (white)",
+    name: "Blue Snowball iCE",
     image: "/gear/blue-snowball-ice.jpg",
     category: "Audio",
     specs: "USB condenser microphone",
