@@ -13,85 +13,104 @@ function asString(value: unknown): string | null {
 
 /* Riley's gear list (December 2026), shown until gear is added in Sanity.
    Studio's "Fill in starting content" copies it into Gear Collection drafts
-   so photos and stories can be added there. Specs are the makers' own. */
+   so photos and stories can be added there. Specs and photos are the makers'
+   own (Canon's from the Canon Camera Museum). */
 export const gearStarterList: Array<
-  Pick<GearItem, "name" | "category" | "specs">
+  Pick<GearItem, "name" | "category" | "specs"> & {
+    /** Maker's product photo in public/gear, on a white 4:5 card. */
+    image?: string;
+  }
 > = [
   {
     name: "Canon EOS M (red)",
+    image: "/gear/canon-eos-m.jpg",
     category: "Cameras",
     specs: "Mirrorless, 18 MP APS-C sensor, 1080p video",
   },
   {
     name: "Canon EOS Rebel T1i",
+    image: "/gear/canon-eos-rebel-t1i.jpg",
     category: "Cameras",
     specs: "DSLR, 15.1 MP APS-C sensor, 1080p video",
   },
   {
     name: "Canon EF 50mm f/1.8 STM",
+    image: "/gear/canon-ef-50mm-f1-8-stm.jpg",
     category: "Lenses",
     specs: "Prime lens, 50mm, f/1.8, STM autofocus",
   },
   {
     name: "Canon EF-S 18-55mm f/3.5-5.6 IS II",
+    image: "/gear/canon-ef-s-18-55mm-is-ii.jpg",
     category: "Lenses",
     specs: "Zoom lens, 18-55mm, f/3.5-5.6, image stabilization",
   },
   {
     name: "Canon EF-S 55-250mm f/4-5.6 IS STM",
+    image: "/gear/canon-ef-s-55-250mm-is-stm.jpg",
     category: "Lenses",
     specs: "Telephoto zoom, 55-250mm, f/4-5.6, image stabilization",
   },
   {
     name: "Yongnuo YN 35mm f/2",
+    image: "/gear/yongnuo-yn-35mm-f2.jpg",
     category: "Lenses",
     specs: "Prime lens, 35mm, f/2, Canon EF mount",
   },
   {
     name: "Canon FD 28mm f/2.8",
+    image: "/gear/canon-fd-28mm-f2-8.jpg",
     category: "Lenses",
     specs: "Manual focus prime lens, 28mm, f/2.8, Canon FD mount",
   },
   {
     name: "Canon FD 70-150mm f/4.5",
+    image: "/gear/canon-fd-70-150mm-f4-5.jpg",
     category: "Lenses",
     specs: "Manual focus zoom lens, 70-150mm, f/4.5, Canon FD mount",
   },
   {
     name: "SmallRig Forevala S20",
+    image: "/gear/smallrig-forevala-s20.jpg",
     category: "Audio",
     specs: "On-camera microphone",
   },
   {
     name: "Blue Yeti",
+    image: "/gear/blue-yeti.jpg",
     category: "Audio",
     specs: "USB condenser microphone with four pickup patterns",
   },
   {
     name: "Blue Snowball iCE (white)",
+    image: "/gear/blue-snowball-ice.jpg",
     category: "Audio",
     specs: "USB condenser microphone",
   },
   {
     name: "Zoom H6",
+    image: "/gear/zoom-h6.jpg",
     category: "Audio",
     specs: "Portable recorder, up to six tracks, swappable mic capsules",
   },
   {
     name: "Audio-Technica AT2005USB",
+    image: "/gear/audio-technica-at2005usb.jpg",
     category: "Audio",
     specs: "Dynamic microphone with USB and XLR outputs",
   },
 ];
 
-export const gearFallback: GearItem[] = gearStarterList.map((item, index) => ({
-  ...item,
-  id: `starter-gear-${index + 1}`,
-  photo: null,
-  story: [],
-  usedOn: [],
-  placeholder: false,
-}));
+export const gearFallback: GearItem[] = gearStarterList.map(
+  ({ image, ...item }, index) => ({
+    ...item,
+    id: `starter-gear-${index + 1}`,
+    photo: image ? { thumbUrl: image, fullUrl: image, alt: item.name } : null,
+    story: [],
+    usedOn: [],
+    placeholder: false,
+  }),
+);
 
 function toPhoto(value: unknown, name: string): GearPhoto | null {
   if (!isRecord(value)) {

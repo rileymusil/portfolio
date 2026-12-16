@@ -240,8 +240,17 @@ async function fillGear(client: SanityClient): Promise<string[]> {
   if (existing > 0) {
     return [];
   }
+  const origin = window.location.origin;
+  const photos = await Promise.all(
+    gearStarterList.map((item) =>
+      item.image
+        ? uploadFrom(client, `${origin}${item.image}`, item.name)
+        : Promise.resolve(undefined),
+    ),
+  );
   const transaction = client.transaction();
   gearStarterList.forEach((item, index) => {
+    const photo = photos[index];
     transaction.create({
       _id: `drafts.gear-starter-${index + 1}`,
       _type: "gearItem",
@@ -249,6 +258,7 @@ async function fillGear(client: SanityClient): Promise<string[]> {
       category: item.category,
       specs: item.specs,
       order: (index + 1) * 10,
+      ...(photo ? { photo } : {}),
     });
   });
   await transaction.commit();
