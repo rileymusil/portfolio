@@ -95,6 +95,7 @@ export const gearStarterList: Array<
   },
   {
     name: "Audio-Technica AT2005USB",
+    image: "/gear/audio-technica-at2005usb.jpg",
     category: "Audio",
     specs: "Dynamic microphone with USB and XLR outputs",
   },
