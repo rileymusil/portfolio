@@ -23,6 +23,11 @@ export const gearStarterList: Array<
     specs: "Mirrorless, 18 MP APS-C sensor, 1080p video",
   },
   {
+    name: "Canon EOS Rebel T1i",
+    category: "Cameras",
+    specs: "DSLR, 15.1 MP APS-C sensor, 1080p video",
+  },
+  {
     name: "Canon EF 50mm f/1.8 STM",
     category: "Lenses",
     specs: "Prime lens, 50mm, f/1.8, STM autofocus",
@@ -41,6 +46,16 @@ export const gearStarterList: Array<
     name: "Yongnuo YN 35mm f/2",
     category: "Lenses",
     specs: "Prime lens, 35mm, f/2, Canon EF mount",
+  },
+  {
+    name: "Canon FD 28mm f/2.8",
+    category: "Lenses",
+    specs: "Manual focus prime lens, 28mm, f/2.8, Canon FD mount",
+  },
+  {
+    name: "Canon FD 70-150mm f/4.5",
+    category: "Lenses",
+    specs: "Manual focus zoom lens, 70-150mm, f/4.5, Canon FD mount",
   },
   {
     name: "SmallRig Forevala S20",
