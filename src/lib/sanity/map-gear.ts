@@ -57,12 +57,14 @@ export const gearStarterList: Array<
   },
   {
     name: "Sony DCR-TRV725E",
+    image: "/gear/sony-dcr-trv725e.jpg",
     category: "Cameras",
     specs:
       "Digital8 camcorder, 18x optical zoom, also plays Hi8 and Video8 tapes",
   },
   {
     name: "Sony DCR-TRV17E",
+    image: "/gear/sony-dcr-trv17e.jpg",
     category: "Cameras",
     specs:
       "MiniDV camcorder, Carl Zeiss 10x optical zoom, NightShot, 3.5-inch LCD",
