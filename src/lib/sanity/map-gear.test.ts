@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { gearPlaceholders, mapGearItems } from "@/lib/sanity/map-gear";
+import { gearFallback, mapGearItems } from "@/lib/sanity/map-gear";
 
 describe("mapGearItems", () => {
-  it("shows labeled sample items until real gear is added", () => {
-    expect(mapGearItems([])).toEqual(gearPlaceholders);
-    expect(gearPlaceholders.every((item) => item.placeholder)).toBe(true);
-    expect(
-      gearPlaceholders.every((item) => item.name.startsWith("Sample")),
-    ).toBe(true);
+  it("shows Riley's starter gear list until gear is added in Sanity", () => {
+    expect(mapGearItems([])).toEqual(gearFallback);
+    expect(gearFallback.map((item) => item.name)).toContain("Zoom H6");
+    expect(gearFallback.some((item) => item.placeholder)).toBe(false);
+    expect(new Set(gearFallback.map((item) => item.id)).size).toBe(
+      gearFallback.length,
+    );
   });
 
   it("maps Sanity gear and drops items without a name", () => {

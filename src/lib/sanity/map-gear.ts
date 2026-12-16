@@ -11,54 +11,72 @@ function asString(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value : null;
 }
 
-function story(text: string): PortableTextBlock[] {
-  return [
-    {
-      _type: "block",
-      _key: "story",
-      style: "normal",
-      markDefs: [],
-      children: [{ _type: "span", _key: "story-text", text, marks: [] }],
-    },
-  ];
-}
-
-/* Shown only until the first real gear item is added in Sanity. They are
-   labeled as samples and name no actual gear. */
-export const gearPlaceholders: GearItem[] = [
+/* Riley's gear list (December 2026), shown until gear is added in Sanity.
+   Studio's "Fill in starting content" copies it into Gear Collection drafts
+   so photos and stories can be added there. Specs are the makers' own. */
+export const gearStarterList: Array<
+  Pick<GearItem, "name" | "category" | "specs">
+> = [
   {
-    id: "placeholder-camera",
-    name: "Sample item: camera",
+    name: "Canon EOS M (red)",
     category: "Cameras",
-    photo: null,
-    specs: "Placeholder. Your camera's key specs go here.",
-    story: story(
-      "Placeholder. This is where the story goes: where you got it, a shoot you remember, and why it matters. Add your real gear in Studio under Gear Collection and these samples disappear.",
-    ),
-    usedOn: [],
-    placeholder: true,
+    specs: "Mirrorless, 18 MP APS-C sensor, 1080p video",
   },
   {
-    id: "placeholder-lens",
-    name: "Sample item: lens",
+    name: "Canon EF 50mm f/1.8 STM",
     category: "Lenses",
-    photo: null,
-    specs: "Placeholder. Focal length and aperture go here.",
-    story: story("Placeholder story for a lens."),
-    usedOn: [],
-    placeholder: true,
+    specs: "Prime lens, 50mm, f/1.8, STM autofocus",
   },
   {
-    id: "placeholder-audio",
-    name: "Sample item: microphone",
+    name: "Canon EF-S 18-55mm f/3.5-5.6 IS II",
+    category: "Lenses",
+    specs: "Zoom lens, 18-55mm, f/3.5-5.6, image stabilization",
+  },
+  {
+    name: "Canon EF-S 55-250mm f/4-5.6 IS STM",
+    category: "Lenses",
+    specs: "Telephoto zoom, 55-250mm, f/4-5.6, image stabilization",
+  },
+  {
+    name: "Yongnuo YN 35mm f/2",
+    category: "Lenses",
+    specs: "Prime lens, 35mm, f/2, Canon EF mount",
+  },
+  {
+    name: "SmallRig Forevala S20",
     category: "Audio",
-    photo: null,
-    specs: "Placeholder. Mic type goes here.",
-    story: story("Placeholder story for a microphone."),
-    usedOn: [],
-    placeholder: true,
+    specs: "On-camera microphone",
+  },
+  {
+    name: "Blue Yeti",
+    category: "Audio",
+    specs: "USB condenser microphone with four pickup patterns",
+  },
+  {
+    name: "Blue Snowball iCE (white)",
+    category: "Audio",
+    specs: "USB condenser microphone",
+  },
+  {
+    name: "Zoom H6",
+    category: "Audio",
+    specs: "Portable recorder, up to six tracks, swappable mic capsules",
+  },
+  {
+    name: "Audio-Technica AT2005USB",
+    category: "Audio",
+    specs: "Dynamic microphone with USB and XLR outputs",
   },
 ];
+
+export const gearFallback: GearItem[] = gearStarterList.map((item, index) => ({
+  ...item,
+  id: `starter-gear-${index + 1}`,
+  photo: null,
+  story: [],
+  usedOn: [],
+  placeholder: false,
+}));
 
 function toPhoto(value: unknown, name: string): GearPhoto | null {
   if (!isRecord(value)) {
@@ -111,12 +129,12 @@ export function mapGearItem(doc: unknown): GearItem | null {
   };
 }
 
-/* Sanity's order field sorts the list; with nothing in Sanity yet, the labeled
-   samples show so the layout can be reviewed. */
+/* Sanity's order field sorts the list; with nothing in Sanity yet, Riley's
+   starter list shows. */
 export function mapGearItems(docs: unknown): GearItem[] {
   const items = (Array.isArray(docs) ? docs : []).flatMap((doc) => {
     const item = mapGearItem(doc);
     return item ? [item] : [];
   });
-  return items.length ? items : gearPlaceholders;
+  return items.length ? items : gearFallback;
 }

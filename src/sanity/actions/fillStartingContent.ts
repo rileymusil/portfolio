@@ -5,6 +5,7 @@ import {
   type SanityClient,
 } from "sanity";
 import { sanityEnv } from "@/lib/sanity/env";
+import { gearStarterList } from "@/lib/sanity/map-gear";
 import { HOME_PAGE_ID } from "@/sanity/schemaTypes/homePage";
 
 /* One-time helper on the About Page: copies the content the site currently
@@ -232,6 +233,28 @@ async function fillHome(client: SanityClient): Promise<string[]> {
   return ["Homepage slides"];
 }
 
+/* Adds Riley's gear list to Gear Collection as drafts, only while it has no
+   items at all (published or draft). */
+async function fillGear(client: SanityClient): Promise<string[]> {
+  const existing = await client.fetch<number>('count(*[_type == "gearItem"])');
+  if (existing > 0) {
+    return [];
+  }
+  const transaction = client.transaction();
+  gearStarterList.forEach((item, index) => {
+    transaction.create({
+      _id: `drafts.gear-starter-${index + 1}`,
+      _type: "gearItem",
+      name: item.name,
+      category: item.category,
+      specs: item.specs,
+      order: (index + 1) * 10,
+    });
+  });
+  await transaction.commit();
+  return ["Gear collection"];
+}
+
 export const FillStartingContentAction: DocumentActionComponent = (props) => {
   const client = useClient({ apiVersion: sanityEnv.apiVersion });
   const [busy, setBusy] = useState(false);
@@ -250,12 +273,12 @@ export const FillStartingContentAction: DocumentActionComponent = (props) => {
     disabled: busy,
     onHandle: () => {
       setBusy(true);
-      Promise.all([fillAbout(client), fillHome(client)])
-        .then(([about, home]) => {
-          const filled = [...about, ...home];
+      Promise.all([fillAbout(client), fillHome(client), fillGear(client)])
+        .then(([about, home, gear]) => {
+          const filled = [...about, ...home, ...gear];
           setMessage(
             filled.length
-              ? `Filled in: ${filled.join(", ")}. Check them, then press Publish on the About Page and the Homepage.`
+              ? `Filled in: ${filled.join(", ")}. Check them, then press Publish on the About Page, the Homepage and each gear item.`
               : "Nothing to fill in. Those fields already have content.",
           );
         })
