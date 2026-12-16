@@ -155,7 +155,7 @@ async function fillAbout(client: SanityClient): Promise<string[]> {
         title: "Freelance",
         organization: "Association of Texas Midwives contract",
         startDate: "2026-01-01",
-        text: "My contract with the Association of Texas Midwives was a big turning point, it was one of my first high-paying projects.",
+        text: "My contract with the Association of Texas Midwives was a big turning point, and my personal favorite project to date.",
         link: { label: "Watch the ATM videos", href: "/video/commercial/" },
         ...(atm ? { image: atm } : {}),
       },

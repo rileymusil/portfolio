@@ -208,7 +208,7 @@ export const chaptersFallback: AboutChapter[] = [
     title: "Freelance",
     organization: "Association of Texas Midwives contract",
     years: "2026 to present",
-    text: "My contract with the Association of Texas Midwives was a big turning point, it was one of my first high-paying projects.",
+    text: "My contract with the Association of Texas Midwives was a big turning point, and my personal favorite project to date.",
     image: {
       url: "https://img.youtube.com/vi/MwKyvmDNaXw/maxresdefault.jpg",
       alt: "Still from the Association of Texas Midwives training program video",
