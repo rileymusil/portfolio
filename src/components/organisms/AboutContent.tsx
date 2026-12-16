@@ -68,10 +68,6 @@ export function AboutContent({ initial }: AboutContentProps) {
         <AboutIntro
           intro={about.intro}
           pullQuote={about.pullQuote}
-          role={about.role}
-          education={about.education}
-          hobbies={about.hobbies}
-          honors={about.honors}
           photo={
             about.heroImage ? about.headshot : (about.fieldPhotos[0] ?? null)
           }

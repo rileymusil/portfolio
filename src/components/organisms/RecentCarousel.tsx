@@ -72,9 +72,11 @@ export function RecentCarousel({ initial }: RecentCarouselProps) {
 
   /* Moves to the next slide every few seconds. The timer restarts whenever
      the slide changes, so a manual swipe or click gets the full time too. It
-     holds while the visitor hovers, focuses or touches the carousel, while the
-     tab is hidden, and for anyone who has asked their device to reduce
-     motion. */
+     holds while a finger is on the carousel, while keyboard focus is inside it,
+     while the tab is hidden, and for anyone who has asked their device to
+     reduce motion. It does not hold on mouse hover: the card fills most of the
+     screen, so a resting mouse stopped it, and phones report a tap as a hover
+     that never ends, which stopped it after the first tap. */
   useEffect(() => {
     if (paused || slides.length < 2) {
       return;
@@ -100,9 +102,14 @@ export function RecentCarousel({ initial }: RecentCarouselProps) {
       aria-roledescription="carousel"
       aria-label="Recent"
       className="bg-white px-5 py-14 md:py-20"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
+      onFocus={(event) => {
+        /* Only keyboard focus pauses. A mouse click on an arrow or dot also
+           focuses that button, and it keeps focus until the visitor clicks
+           somewhere else, so pausing on it stopped the carousel for good. */
+        if (event.target.matches(":focus-visible")) {
+          setPaused(true);
+        }
+      }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
           setPaused(false);

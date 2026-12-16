@@ -92,8 +92,8 @@ export const aboutPageType = defineType({
       title: "Off the clock",
       type: "array",
       group: "intro",
-      description:
-        "Hobbies and interests, shown as a short list beside the intro.",
+      hidden: true,
+      description: "No longer shown on the site.",
       of: [defineArrayMember({ type: "string" })],
     }),
     defineField({
@@ -481,7 +481,7 @@ export const aboutPageType = defineType({
       title: "Honors & activities",
       type: "array",
       group: "intro",
-      description: "Listed in the fact file beside the About text.",
+      description: "Listed on your downloadable resume.",
       of: [defineArrayMember({ type: "string" })],
     }),
     defineField({

@@ -9,29 +9,11 @@ import { site } from "@/lib/site";
 interface AboutIntroProps {
   intro: AboutPage["intro"];
   pullQuote: string;
-  role: string;
-  education: AboutPage["education"];
-  hobbies: string[];
-  honors: string[];
   /** The first field photo, or the headshot when the hero uses a wide photo. */
   photo: AboutImage | null;
 }
 
-export function AboutIntro({
-  intro,
-  pullQuote,
-  role,
-  education,
-  hobbies,
-  honors,
-  photo,
-}: AboutIntroProps) {
-  const facts = [
-    { label: "Based in", value: site.location },
-    { label: "Specialty", value: role },
-    { label: "Studied at", value: education.school },
-  ].filter((fact) => fact.value);
-
+export function AboutIntro({ intro, pullQuote, photo }: AboutIntroProps) {
   return (
     <FadeIn>
       <section aria-labelledby="who-i-am">
@@ -89,51 +71,6 @@ export function AboutIntro({
             ) : null}
           </div>
         </div>
-        <dl className="divide-border border-border mt-12 grid divide-y border-y md:mt-16 md:grid-cols-3 md:gap-x-10 md:divide-y-0 lg:grid-cols-5">
-          {facts.map((fact) => (
-            <div
-              key={fact.label}
-              className="grid grid-cols-[110px_1fr] gap-4 py-4 md:block md:py-6"
-            >
-              <dt className="pt-0.5 text-[0.7rem] font-semibold tracking-[0.18em] text-[#888] uppercase md:mb-2 md:pt-0">
-                {fact.label}
-              </dt>
-              <dd className="text-primary text-[0.95rem]">{fact.value}</dd>
-            </div>
-          ))}
-          {honors.length ? (
-            <div className="grid grid-cols-[110px_1fr] gap-4 py-4 md:block md:py-6">
-              <dt className="pt-0.5 text-[0.7rem] font-semibold tracking-[0.18em] text-[#888] uppercase md:mb-2 md:pt-0">
-                Honors
-              </dt>
-              <dd>
-                <ul className="space-y-1">
-                  {honors.map((item) => (
-                    <li key={item} className="text-primary text-[0.95rem]">
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-          ) : null}
-          {hobbies.length ? (
-            <div className="grid grid-cols-[110px_1fr] gap-4 py-4 md:block md:py-6">
-              <dt className="pt-0.5 text-[0.7rem] font-semibold tracking-[0.18em] text-[#888] uppercase md:mb-2 md:pt-0">
-                Off the clock
-              </dt>
-              <dd>
-                <ul className="space-y-1">
-                  {hobbies.map((item) => (
-                    <li key={item} className="text-primary text-[0.95rem]">
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-          ) : null}
-        </dl>
       </section>
     </FadeIn>
   );

@@ -4,7 +4,7 @@ import { sanityClient } from "@/lib/sanity/client";
 import { aboutFallback, mapAboutPage } from "@/lib/sanity/map-about";
 import { homeFallback, mapHomeSlides } from "@/lib/sanity/map-home";
 import { mapPhotoSessions } from "@/lib/sanity/map-session";
-import { gearPlaceholders, mapGearItems } from "@/lib/sanity/map-gear";
+import { gearFallback, mapGearItems } from "@/lib/sanity/map-gear";
 import { mapVideoProjects } from "@/lib/sanity/map-video";
 import type {
   AboutPage,
@@ -275,7 +275,7 @@ export const gearItemsQuery = groq`
 
 export async function getGearItems(): Promise<GearItem[]> {
   if (!sanityClient) {
-    return gearPlaceholders;
+    return gearFallback;
   }
 
   try {
@@ -284,6 +284,6 @@ export async function getGearItems(): Promise<GearItem[]> {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
     console.error(`Failed to load gear: ${message}`);
-    return gearPlaceholders;
+    return gearFallback;
   }
 }

@@ -195,9 +195,9 @@ export const chaptersFallback: AboutChapter[] = [
   },
   {
     title: "Photographer and media",
-    organization: "The Kosmin Media Group (Kingwood.com)",
+    organization: "Kosmin Media Group (Kingwood.com)",
     years: "2026 to present",
-    text: "I shoot photos and video for The Kosmin Media Group (Kingwood.com), so doing what I love is now my main job.",
+    text: "I shoot photos and video for Kosmin Media Group serving as their Multi-Media Content and Community Strategist.",
     image: {
       url: "/AboutPage2.jpg",
       alt: "Riley Musil shooting with a camera",
@@ -208,7 +208,7 @@ export const chaptersFallback: AboutChapter[] = [
     title: "Freelance",
     organization: "Association of Texas Midwives contract",
     years: "2026 to present",
-    text: "My contract with the Association of Texas Midwives was a big turning point, it was one of my first high-paying projects.",
+    text: "My contract with the Association of Texas Midwives was a big turning point, and my personal favorite project to date.",
     image: {
       url: "https://img.youtube.com/vi/MwKyvmDNaXw/maxresdefault.jpg",
       alt: "Still from the Association of Texas Midwives training program video",
