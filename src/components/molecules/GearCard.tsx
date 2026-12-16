@@ -24,6 +24,9 @@ export function GearCard({ item, onOpen }: GearCardProps) {
           decoding="async"
           className="object-cover transition duration-500 group-hover:scale-105"
           sizes="(max-width: 640px) 50vw, 25vw"
+          unoptimized={
+            !item.photo.thumbUrl.startsWith("https://cdn.sanity.io/")
+          }
           placeholder={item.photo.lqip ? "blur" : "empty"}
           blurDataURL={item.photo.lqip}
         />
