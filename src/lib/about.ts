@@ -138,7 +138,7 @@ export const experience: AboutExperienceItem[] = [
   }),
   role({
     dates: "May 2026 - Present",
-    role: "Social Media Coordinator",
+    role: "Media Director",
     organization: "Wellspring Birth Center",
     bullets: [
       "I shoot and edit videos as well as curate graphics for our social platforms.",
@@ -221,7 +221,7 @@ export const rightNowFallback: AboutRightNow = {
   text: "Along with The Kosmin Media Group, I'm also working as:",
   roles: [
     "Marketing Strategist at PolyTrackers",
-    "Social Media Coordinator at Wellspring Birth Center",
+    "Media Director at Wellspring Birth Center",
     "On the communications team for STX Network Royal Rangers",
   ],
   image: {

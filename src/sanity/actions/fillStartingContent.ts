@@ -175,7 +175,7 @@ async function fillAbout(client: SanityClient): Promise<string[]> {
       text: "Along with The Kosmin Media Group, I'm also working as:",
       roles: [
         "Marketing Strategist at PolyTrackers",
-        "Social Media Coordinator at Wellspring Birth Center",
+        "Media Director at Wellspring Birth Center",
         "On the communications team for STX Network Royal Rangers",
       ],
       ...(image ? { image } : {}),
