@@ -135,6 +135,13 @@ export const gearStarterList: Array<
     category: "Audio",
     specs: "Dynamic microphone with USB and XLR outputs",
   },
+  {
+    name: "Neewer KM19",
+    image: "/gear/neewer-km19.jpg",
+    category: "Audio",
+    specs:
+      "Wireless lavalier mic kit, two clip-on transmitters and a USB-C receiver, 2.4 GHz, charging case",
+  },
 ];
 
 export const gearFallback: GearItem[] = gearStarterList.map(
