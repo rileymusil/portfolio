@@ -133,6 +133,7 @@ function toExperience(value: unknown): AboutExperienceItem[] {
         dates: asString(item.dates) ?? "",
         bullets: asStringList(item.bullets),
         links: links.length ? links : roleLinksFor(organization),
+        ...(item.hideOnResume === true ? { hideOnResume: true } : {}),
       },
     ];
   });

@@ -130,7 +130,7 @@ export const aboutPageQuery = groq`
       "alt": alt,
       "lqip": asset->metadata.lqip
     },
-    experience[] { role, organization, dates, bullets, links[] { label, href } },
+    experience[] { role, organization, dates, bullets, links[] { label, href }, hideOnResume },
     "fieldPhotos": fieldPhotos[] {
       "url": asset->url,
       "alt": alt,

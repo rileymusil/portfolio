@@ -57,6 +57,8 @@ export interface AboutExperienceItem {
   bullets: string[];
   /** Pages on this site that show work from this role. */
   links: AboutLink[];
+  /** Still shown on the About page, but left off the resume PDF. */
+  hideOnResume?: boolean;
 }
 
 export interface AboutChapter {

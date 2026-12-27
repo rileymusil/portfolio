@@ -5,6 +5,7 @@ import { aboutFallback } from "@/lib/sanity/map-about";
 import {
   buildResumePdf,
   experienceParagraph,
+  resumeRoles,
   toPdfText,
   wrapText,
 } from "@/lib/resume-pdf";
@@ -91,4 +92,13 @@ test("flows onto a second page when there is a lot of experience", async () => {
     assets,
   );
   expect((await PDFDocument.load(bytes)).getPageCount()).toBeGreaterThan(1);
+});
+
+test("leaves roles marked hide on resume off the PDF", () => {
+  const base = aboutFallback.experience[0];
+  const roles = resumeRoles([
+    { ...base, role: "Shown Role" },
+    { ...base, role: "Hidden Role", hideOnResume: true },
+  ]);
+  expect(roles.map((r) => r.role)).toEqual(["Shown Role"]);
 });
