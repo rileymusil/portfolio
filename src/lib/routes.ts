@@ -25,5 +25,6 @@ export function getSiteRoutes(): SiteRoute[] {
     { path: "/about", priority: 0.7 },
     { path: "/about/caney-pines", priority: 0.6 },
     { path: "/contact", priority: 0.7 },
+    { path: "/resume", priority: 0.6 },
   ];
 }

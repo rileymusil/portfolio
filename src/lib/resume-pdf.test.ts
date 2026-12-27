@@ -1,14 +1,28 @@
+import { readFileSync } from "fs";
+import { join } from "path";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { aboutFallback } from "@/lib/sanity/map-about";
-import { buildResumePdf, toPdfText, wrapText } from "@/lib/resume-pdf";
+import {
+  buildResumePdf,
+  experienceParagraph,
+  toPdfText,
+  wrapText,
+} from "@/lib/resume-pdf";
 
 const contact = {
   name: "Riley Musil",
-  location: "Houston, TX",
   email: "hello@example.com",
   phone: "(555) 555-0100",
   website: "rileymusil.com",
-  linkedin: "linkedin.com/in/example",
+};
+
+const root = process.cwd();
+const assets = {
+  regularFont: readFileSync(
+    join(root, "src/lib/resume-assets/LARAZ-Regular.ttf"),
+  ),
+  lightFont: readFileSync(join(root, "src/lib/resume-assets/LARAZ-Light.ttf")),
+  logo: readFileSync(join(root, "public/MarkRM.png")),
 };
 
 test("swaps characters the built-in PDF fonts can't draw", () => {
@@ -31,8 +45,33 @@ test("wraps long text to the given width", async () => {
   }
 });
 
+test("joins a role's bullets into one paragraph", () => {
+  expect(experienceParagraph(["Shot photos", "Edited reels.", " "])).toBe(
+    "Shot photos. Edited reels.",
+  );
+});
+
+test("keeps five roles on one page", async () => {
+  const five = Array.from({ length: 5 }, (_, i) => ({
+    dates: "June 2026 - Present",
+    role: `Media Director ${i}`,
+    organization: "The Kosmin Media Group",
+    bullets: [
+      "I plan and curate posts and articles for our social platforms.",
+      "I drive to location to capture photos and footage of local news and events.",
+    ],
+    links: [],
+  }));
+  const bytes = await buildResumePdf(
+    { ...aboutFallback, experience: five },
+    contact,
+    assets,
+  );
+  expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
+});
+
 test("builds a one-page resume from the About content", async () => {
-  const bytes = await buildResumePdf(aboutFallback, contact);
+  const bytes = await buildResumePdf(aboutFallback, contact, assets);
   const doc = await PDFDocument.load(bytes);
   expect(doc.getPageCount()).toBe(1);
   expect(doc.getTitle()).toBe("Riley Musil Resume");
@@ -49,6 +88,7 @@ test("flows onto a second page when there is a lot of experience", async () => {
   const bytes = await buildResumePdf(
     { ...aboutFallback, experience: many },
     contact,
+    assets,
   );
   expect((await PDFDocument.load(bytes)).getPageCount()).toBeGreaterThan(1);
 });

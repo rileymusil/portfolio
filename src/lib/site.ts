@@ -16,7 +16,9 @@ export interface SiteConfig {
   instagramUrl: string;
   discordName: string;
   discordUrl: string;
+  /** Page that shows the resume in the browser. */
   resumeUrl: string;
+  resumePdfUrl: string;
   showReelYoutubeId: string;
 }
 
@@ -33,7 +35,8 @@ export const site = {
   instagramUrl: "https://instagram.com/rileymusil",
   discordName: "HTX │ Filmmakers Lounge",
   discordUrl: "https://discord.gg/Qa6n8Vwvp4",
-  resumeUrl: "/riley-musil-resume.pdf",
+  resumeUrl: "/resume",
+  resumePdfUrl: "/riley-musil-resume.pdf",
   showReelYoutubeId: "GYFBoC3VqJU",
 } as const satisfies SiteConfig;
 

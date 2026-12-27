@@ -33,10 +33,9 @@ export function AboutIntro({ intro, pullQuote, photo }: AboutIntroProps) {
               </a>
               <a
                 href={withBasePath(site.resumeUrl)}
-                download
                 className="hover:text-brass"
               >
-                Download resume
+                View resume
               </a>
             </p>
           </div>
