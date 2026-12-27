@@ -134,6 +134,15 @@ export function experienceParagraph(bullets: string[]): string {
     .join(" ");
 }
 
+/** The roles that go on the resume, in the About page's order. */
+export function resumeRoles(
+  experience: AboutPage["experience"],
+): AboutPage["experience"] {
+  return experience.filter(
+    (item) => !item.hideOnResume && (item.role || item.organization),
+  );
+}
+
 interface TextOp {
   page: number;
   text: string;
@@ -200,9 +209,7 @@ function layoutRight(
   const body = 12 * scale;
   const leading = 15.8 * scale;
 
-  const roles = about.experience.filter(
-    (item) => item.role || item.organization,
-  );
+  const roles = resumeRoles(about.experience);
   if (roles.length > 0) {
     col.text("Experience:", regular, heading, heading * 1.25);
     col.gap(10 * scale);

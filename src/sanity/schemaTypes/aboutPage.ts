@@ -416,6 +416,14 @@ export const aboutPageType = defineType({
                 }),
               ],
             }),
+            defineField({
+              name: "hideOnResume",
+              title: "Hide on resume",
+              type: "boolean",
+              description:
+                "Keeps this role on the About page but leaves it off the downloadable resume.",
+              initialValue: false,
+            }),
           ],
           preview: {
             select: { title: "role", subtitle: "organization" },
