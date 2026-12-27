@@ -38,10 +38,9 @@ export function ClosingCta({ headline, text }: ClosingCtaProps) {
         </a>
         <a
           href={withBasePath(site.resumeUrl)}
-          download
           className="px-4 py-3 font-semibold text-white/80 underline-offset-4 hover:text-white hover:underline"
         >
-          Download resume
+          View resume
         </a>
       </div>
     </section>
