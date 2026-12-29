@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SiteHeader } from "@/components/organisms/SiteHeader";
+import { site } from "@/lib/site";
 
 test("renders primary navigation links", () => {
   render(<SiteHeader />);
@@ -23,6 +24,10 @@ test("renders primary navigation links", () => {
   expect(screen.getByRole("link", { name: /contact/i })).toHaveAttribute(
     "href",
     "/contact",
+  );
+  expect(screen.getByRole("link", { name: /^book$/i })).toHaveAttribute(
+    "href",
+    site.bookNowUrl,
   );
 });
 
