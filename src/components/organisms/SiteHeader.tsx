@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import { Logo } from "@/components/atoms/Logo";
-import { navLinks } from "@/lib/site";
+import { navLinks, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
@@ -91,6 +91,18 @@ export function SiteHeader() {
               </Link>
             </li>
           ))}
+          <li className="max-[680px]:border-b max-[680px]:border-[#f0f0f0] max-[680px]:last:border-b-0">
+            <a
+              href={site.bookNowUrl}
+              className={cn(
+                "font-serif text-[0.9rem] tracking-[1px] text-[#333] uppercase no-underline transition hover:text-[#555]",
+                "max-[680px]:block max-[680px]:py-3",
+              )}
+              onClick={() => setOpen(false)}
+            >
+              Book
+            </a>
+          </li>
         </ul>
       </nav>
     </header>

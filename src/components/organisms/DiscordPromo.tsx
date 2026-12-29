@@ -30,9 +30,9 @@ export function DiscordPromo() {
           {site.discordName}
         </h2>
         <p className="m-0 text-[0.9rem] leading-relaxed text-[#666]">
-          A Discord I run for Houston filmmakers and creative professionals
-          &mdash; meet local crew, share your work, and hear about paid gigs as
-          they come up.
+          A Discord I run for Houston filmmakers and creative professionals.
+          Meet local crew, share your work, and hear about paid gigs as they
+          come up.
         </p>
       </div>
       <a
