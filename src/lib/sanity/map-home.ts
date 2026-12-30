@@ -26,16 +26,15 @@ export const slidesFallback: HomeSlide[] = [
   },
   {
     tag: "Photography",
-    headline: "Christmas portraits with Lilly",
-    text: "A holiday-themed shoot with my baby sister Lilly.",
+    headline: "World Cup at Porky's Pub",
+    text: "Photos I took during the 2026 World Cup at Porky's Pub.",
     buttonLabel: "View gallery",
-    buttonHref: "/photography/portraits/lilly-christmas-session/",
+    buttonHref: "/photography/creative/porky-s-pub/",
     image: {
-      url: "https://cdn.sanity.io/images/b2rn9uez/production/4ebf825a5934a103fe4ecb1f296557f6a8c7dbcf-2953x3938.jpg?w=1600&auto=format&q=82&fit=max",
-      alt: "Christmas portrait of Lilly",
+      url: "https://cdn.sanity.io/images/b2rn9uez/production/ed8833131dcb9e80484d44f8a040f166923ea46a-2400x1600.jpg?w=1600&auto=format&q=82&fit=max",
+      alt: "Porky's Pub during a World Cup match, with supercars on display above the crowd",
     },
-    /* A tall photo in a wide frame: keep the top so her hood isn't cut off. */
-    focus: "50% 15%",
+    focus: "50% 50%",
   },
 ];
 

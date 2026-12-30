@@ -14,8 +14,8 @@ import { HOME_PAGE_ID } from "@/sanity/schemaTypes/homePage";
    there instead of retyped. It only fills fields that are empty, and it writes
    to drafts, so nothing goes live until Publish is pressed. */
 
-const LILLY_CHRISTMAS_ASSET =
-  "image-4ebf825a5934a103fe4ecb1f296557f6a8c7dbcf-2953x3938-jpg";
+const PORKYS_PUB_ASSET =
+  "image-ed8833131dcb9e80484d44f8a040f166923ea46a-2400x1600-jpg";
 const ATM_FRAME = "https://i.ytimg.com/vi/MwKyvmDNaXw/maxresdefault.jpg";
 
 function key(): string {
@@ -217,14 +217,14 @@ async function fillHome(client: SanityClient): Promise<string[]> {
           _key: key(),
           _type: "slide",
           tag: "Photography",
-          headline: "Christmas portraits with Lilly",
-          text: "A holiday-themed shoot with my baby sister Lilly.",
+          headline: "World Cup at Porky's Pub",
+          text: "Photos I took during the 2026 World Cup at Porky's Pub.",
           buttonLabel: "View gallery",
-          buttonHref: "/photography/portraits/lilly-christmas-session/",
+          buttonHref: "/photography/creative/porky-s-pub/",
           image: {
             _type: "image",
-            alt: "Christmas portrait of Lilly",
-            asset: { _type: "reference", _ref: LILLY_CHRISTMAS_ASSET },
+            alt: "Porky's Pub during a World Cup match, with supercars on display above the crowd",
+            asset: { _type: "reference", _ref: PORKYS_PUB_ASSET },
           },
         },
       ],
