@@ -12,3 +12,8 @@ night-sky.jpg       https://pixabay.com/photos/ (id 1837306)
 linen.jpg           https://pixabay.com/photos/ (id 2918844)
 pink-paper.jpg      https://pixabay.com/photos/ (id 1914906)
 concrete.jpg        https://pixabay.com/photos/ (id 1646788)
+
+Background remover model (public/vision-board/ml/u2netp.onnx): U-2-Net "u2netp"
+by Xuebin Qin et al., Apache License 2.0, https://github.com/xuebinqin/U-2-Net
+(ONNX export from https://github.com/danielgatis/rembg). Runtime: ONNX Runtime
+Web, MIT License.
