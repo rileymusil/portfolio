@@ -3,3 +3,4 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
   core-js-pure: false
+  protobufjs: false

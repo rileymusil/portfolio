@@ -1,8 +1,14 @@
 "use client";
 
-import { RefreshCw, Scissors } from "lucide-react";
+import { Eraser, RefreshCw, Scissors, Undo2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cutImage, type CutResult } from "@/lib/vision-board/render";
+import {
+  FILTERS,
+  applyFilter,
+  type FilterId,
+} from "@/lib/vision-board/filters";
+import { applyMask, findSubject } from "@/lib/vision-board/remove-background";
 import { newSeed } from "@/lib/vision-board/random";
 import {
   SHAPES,
@@ -28,6 +34,90 @@ type Drag =
   | { kind: "lasso" };
 
 const ICON_BOX: Box = { x: 2, y: 2, w: 20, h: 20 };
+/* Longest side of the working copy that filters and the background remover
+   paint on. Cuts are capped at 1400px, so this keeps them sharp. */
+const WORK_MAX = 2400;
+const PREVIEW_MAX = 900;
+
+interface Working {
+  canvas: HTMLCanvasElement;
+  preview: string;
+}
+
+/* Paints the photo with a filter and an optional subject mask. */
+function buildWorking(
+  image: HTMLImageElement,
+  filter: FilterId,
+  mask: HTMLCanvasElement | null,
+): Working | null {
+  if (filter === "none" && !mask) {
+    return null;
+  }
+  const scale = Math.min(
+    1,
+    WORK_MAX / Math.max(image.naturalWidth, image.naturalHeight),
+  );
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(image.naturalWidth * scale);
+  canvas.height = Math.round(image.naturalHeight * scale);
+  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  if (filter !== "none") {
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    applyFilter(pixels.data, filter);
+    ctx.putImageData(pixels, 0, 0);
+  }
+  if (mask) {
+    applyMask(canvas, mask);
+  }
+  const pscale = Math.min(
+    1,
+    PREVIEW_MAX / Math.max(canvas.width, canvas.height),
+  );
+  const small = document.createElement("canvas");
+  small.width = Math.round(canvas.width * pscale);
+  small.height = Math.round(canvas.height * pscale);
+  small.getContext("2d")!.drawImage(canvas, 0, 0, small.width, small.height);
+  return {
+    canvas,
+    preview: mask
+      ? small.toDataURL("image/png")
+      : small.toDataURL("image/jpeg", 0.85),
+  };
+}
+
+function FilterSwatch({
+  image,
+  filter,
+}: {
+  image: HTMLImageElement;
+  filter: FilterId;
+}) {
+  const [src] = useState(() => {
+    const canvas = document.createElement("canvas");
+    const size = 56;
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+    const side = Math.min(image.naturalWidth, image.naturalHeight);
+    ctx.drawImage(
+      image,
+      (image.naturalWidth - side) / 2,
+      (image.naturalHeight - side) / 2,
+      side,
+      side,
+      0,
+      0,
+      size,
+      size,
+    );
+    const pixels = ctx.getImageData(0, 0, size, size);
+    applyFilter(pixels.data, filter);
+    ctx.putImageData(pixels, 0, 0);
+    return canvas.toDataURL("image/jpeg", 0.8);
+  });
+  return <img src={src} alt="" className="size-11 rounded object-cover" />;
+}
 
 export function ShapeIcon({ shape }: { shape: ShapeId }) {
   if (shape === "lasso") {
@@ -65,6 +155,11 @@ export function Cutter({ image, onCancel, onDone }: CutterProps) {
   const [caption, setCaption] = useState("");
   const [seed, setSeed] = useState(() => newSeed());
   const [busy, setBusy] = useState(false);
+  const [filter, setFilter] = useState<FilterId>("none");
+  const [mask, setMask] = useState<HTMLCanvasElement | null>(null);
+  const [working, setWorking] = useState<Working | null>(null);
+  const [finding, setFinding] = useState(false);
+  const [findError, setFindError] = useState("");
   const stage = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const [stageSize, setStageSize] = useState({ w: 0, h: 0 });
@@ -107,6 +202,49 @@ export function Cutter({ image, onCancel, onDone }: CutterProps) {
         h: size,
       });
     }
+  }
+
+  function pickFilter(next: FilterId) {
+    setFilter(next);
+    setWorking(buildWorking(image, next, mask));
+  }
+
+  async function removeBackground() {
+    setFinding(true);
+    setFindError("");
+    try {
+      const work = document.createElement("canvas");
+      const scale = Math.min(1, WORK_MAX / Math.max(width, height));
+      work.width = Math.round(width * scale);
+      work.height = Math.round(height * scale);
+      const found = await findSubject(image, work.width, work.height);
+      setMask(found);
+      setWorking(buildWorking(image, filter, found));
+      /* The whole photo is the natural cut once the background is gone. */
+      if (shape !== "lasso") {
+        setShape("rect");
+        setEven(false);
+        setBox({ x: 0, y: 0, w: width, h: height });
+      }
+    } catch {
+      setFindError(
+        "Couldn't remove the background on this device. Try a cut shape instead.",
+      );
+    } finally {
+      setFinding(false);
+    }
+  }
+
+  function keepBackground() {
+    setMask(null);
+    setWorking(buildWorking(image, filter, null));
+  }
+
+  function source(): [
+    CanvasImageSource,
+    { width: number; height: number } | undefined,
+  ] {
+    return working ? [working.canvas, { width, height }] : [image, undefined];
   }
 
   function toImage(event: React.PointerEvent): Point {
@@ -216,14 +354,20 @@ export function Cutter({ image, onCancel, onDone }: CutterProps) {
     window.setTimeout(() => {
       try {
         const lassoBox = boundsOf(points);
+        const [from, size] = source();
         onDone(
-          cutImage(image, {
-            shape,
-            box: shape === "lasso" ? lassoBox : box,
-            points,
-            seed,
-            edge: edge && !polaroid,
-          }),
+          cutImage(
+            from,
+            {
+              shape,
+              box: shape === "lasso" ? lassoBox : box,
+              points,
+              seed,
+              edge: edge && !polaroid,
+              subject: Boolean(mask) && !polaroid,
+            },
+            size,
+          ),
           polaroid ? { caption } : null,
         );
       } finally {
@@ -235,12 +379,18 @@ export function Cutter({ image, onCancel, onDone }: CutterProps) {
   function useWhole() {
     setBusy(true);
     window.setTimeout(() => {
+      const [from, size] = source();
       onDone(
-        cutImage(image, {
-          shape: "rect",
-          box: { x: 0, y: 0, w: width, h: height },
-          edge: edge && !polaroid,
-        }),
+        cutImage(
+          from,
+          {
+            shape: "rect",
+            box: { x: 0, y: 0, w: width, h: height },
+            edge: edge && !polaroid,
+            subject: Boolean(mask) && !polaroid,
+          },
+          size,
+        ),
         polaroid ? { caption } : null,
       );
       setBusy(false);
@@ -284,6 +434,60 @@ export function Cutter({ image, onCancel, onDone }: CutterProps) {
         ))}
       </div>
 
+      <div
+        role="radiogroup"
+        aria-label="Photo filter"
+        className="-mx-1 flex [scrollbar-width:thin] gap-1.5 overflow-x-auto px-1 pb-1"
+      >
+        {FILTERS.map((def) => (
+          <button
+            key={def.id}
+            type="button"
+            role="radio"
+            aria-checked={filter === def.id}
+            onClick={() => pickFilter(def.id)}
+            className={cn(
+              "flex w-[70px] shrink-0 flex-col items-center gap-1 rounded-md border p-1.5 text-[0.68rem] leading-tight transition",
+              filter === def.id
+                ? "border-primary bg-primary text-white"
+                : "text-primary hover:bg-muted bg-white",
+            )}
+          >
+            <FilterSwatch image={image} filter={def.id} />
+            {def.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        {mask ? (
+          <button
+            type="button"
+            onClick={keepBackground}
+            className="text-primary flex items-center gap-1.5 font-semibold underline-offset-4 hover:underline"
+          >
+            <Undo2 className="size-4" aria-hidden="true" />
+            Bring the background back
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => void removeBackground()}
+            disabled={finding}
+            className="border-primary text-primary hover:bg-muted flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-semibold disabled:opacity-60"
+          >
+            <Eraser className="size-4" aria-hidden="true" />
+            {finding ? "Removing..." : "Remove background"}
+          </button>
+        )}
+        <span className="text-muted-foreground text-xs">
+          {findError ||
+            (mask
+              ? "Cut a shape or use the whole photo to keep just the subject."
+              : "Works on your device. Your photo isn't uploaded.")}
+        </span>
+      </div>
+
       <div className="flex w-full min-w-0 justify-center overflow-hidden">
         <div
           ref={stage}
@@ -298,11 +502,20 @@ export function Cutter({ image, onCancel, onDone }: CutterProps) {
           onPointerCancel={onUp}
         >
           <img
-            src={image.src}
+            src={working?.preview ?? image.src}
             alt=""
             draggable={false}
-            className="pointer-events-none absolute inset-0 size-full"
+            className={cn(
+              "pointer-events-none absolute inset-0 size-full",
+              mask &&
+                "bg-[repeating-conic-gradient(#e8e4dc_0_25%,#fff_0_50%)] bg-[length:20px_20px]",
+            )}
           />
+          {finding ? (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/45 text-sm font-semibold text-white">
+              Finding the subject...
+            </div>
+          ) : null}
           <svg
             viewBox={`0 0 ${width} ${height}`}
             className="absolute inset-0 size-full overflow-visible"

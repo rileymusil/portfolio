@@ -29,6 +29,9 @@ export interface CutOptions {
   seed?: number;
   /* A thin white paper edge around the piece, like a scissor cut. */
   edge: boolean;
+  /* The source has its background removed: the paper edge traces the
+     subject and empty margins are trimmed away. */
+  subject?: boolean;
 }
 
 export interface CutResult {
@@ -37,9 +40,12 @@ export interface CutResult {
   height: number;
 }
 
+/* Cuts from the original photo, or from a filtered copy the size of the
+   photo's natural dimensions (or smaller, scaled up to fit). */
 export function cutImage(
-  image: HTMLImageElement,
+  image: CanvasImageSource,
   options: CutOptions,
+  size?: { width: number; height: number },
 ): CutResult {
   const { box } = options;
   const scale = Math.min(1, MAX_CUT / Math.max(box.w, box.h));
@@ -58,7 +64,7 @@ export function cutImage(
       points: options.points,
     }),
   );
-  if (edge) {
+  if (edge && !options.subject) {
     ctx.fillStyle = "#fdfcf8";
     ctx.strokeStyle = "#fdfcf8";
     ctx.lineJoin = "round";
@@ -68,9 +74,93 @@ export function cutImage(
   }
   ctx.save();
   ctx.clip(path);
-  ctx.drawImage(image, 0, 0);
+  if (size) {
+    ctx.drawImage(image, 0, 0, size.width, size.height);
+  } else {
+    ctx.drawImage(image, 0, 0);
+  }
   ctx.restore();
-  return { src: encode(canvas), width: canvas.width, height: canvas.height };
+  if (!options.subject) {
+    return { src: encode(canvas), width: canvas.width, height: canvas.height };
+  }
+  const traced = edge ? traceEdge(canvas, edge) : canvas;
+  const trimmed = trim(traced);
+  return { src: encode(trimmed), width: trimmed.width, height: trimmed.height };
+}
+
+/* White sticker edge that follows the subject's outline. */
+function traceEdge(art: HTMLCanvasElement, edge: number): HTMLCanvasElement {
+  const silhouette = document.createElement("canvas");
+  silhouette.width = art.width;
+  silhouette.height = art.height;
+  const sctx = silhouette.getContext("2d")!;
+  sctx.drawImage(art, 0, 0);
+  sctx.globalCompositeOperation = "source-in";
+  sctx.fillStyle = "#fdfcf8";
+  sctx.fillRect(0, 0, art.width, art.height);
+  const out = document.createElement("canvas");
+  out.width = art.width;
+  out.height = art.height;
+  const ctx = out.getContext("2d")!;
+  const steps = 24;
+  for (let i = 0; i < steps; i += 1) {
+    const angle = (i / steps) * Math.PI * 2;
+    for (const r of [edge * 0.5, edge]) {
+      ctx.drawImage(silhouette, Math.cos(angle) * r, Math.sin(angle) * r);
+    }
+  }
+  ctx.drawImage(art, 0, 0);
+  return out;
+}
+
+/* Crops away fully transparent margins. */
+function trim(canvas: HTMLCanvasElement): HTMLCanvasElement {
+  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+  const { data, width, height } = ctx.getImageData(
+    0,
+    0,
+    canvas.width,
+    canvas.height,
+  );
+  let x0 = width;
+  let y0 = height;
+  let x1 = -1;
+  let y1 = -1;
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      if (data[(y * width + x) * 4 + 3] > 12) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+    }
+  }
+  if (x1 < 0) {
+    return canvas;
+  }
+  const pad = 2;
+  x0 = Math.max(0, x0 - pad);
+  y0 = Math.max(0, y0 - pad);
+  x1 = Math.min(width - 1, x1 + pad);
+  y1 = Math.min(height - 1, y1 + pad);
+  const out = document.createElement("canvas");
+  out.width = x1 - x0 + 1;
+  out.height = y1 - y0 + 1;
+  out
+    .getContext("2d")!
+    .drawImage(
+      canvas,
+      x0,
+      y0,
+      out.width,
+      out.height,
+      0,
+      0,
+      out.width,
+      out.height,
+    );
+  return out;
 }
 
 /* WebP keeps the transparent edges and is far smaller than PNG; browsers that
