@@ -9,6 +9,7 @@ import {
   FlipHorizontal2,
   Image as ImageIcon,
   Printer,
+  Send,
   Layers,
   LayoutGrid,
   Redo2,
@@ -1067,7 +1068,7 @@ export function VisionBoard() {
               <Redo2 className="size-4" aria-hidden="true" />
             </button>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => void onPrint()}
@@ -1101,6 +1102,22 @@ export function VisionBoard() {
                 </>
               )}
             </button>
+            {galleryEnabled() ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelected(null);
+                  setSubmitting(true);
+                }}
+                disabled={Boolean(working) || !families}
+                title="Send your board to Featured boards on rileymusil.com"
+                className="border-primary text-primary hover:bg-muted flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold whitespace-nowrap transition disabled:opacity-60"
+              >
+                <Send className="size-4" aria-hidden="true" />
+                <span className="sm:hidden">Submit</span>
+                <span className="hidden sm:inline">Submit to gallery</span>
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={onShare}
