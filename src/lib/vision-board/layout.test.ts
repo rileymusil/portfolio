@@ -53,5 +53,9 @@ describe("switchFormat", () => {
     const square = switchFormat(start, "square");
     expect(square.items[0].x).toBeCloseTo(800);
     expect(square.items[0].y).toBeCloseTo(800);
+    const phone = switchFormat(start, "story");
+    /* Smaller than before, but not shrunk all the way to the narrow side. */
+    expect(phone.items[0].w).toBeLessThan(start.items[0].w);
+    expect(phone.items[0].w).toBeGreaterThan(start.items[0].w * 0.5625);
   });
 });

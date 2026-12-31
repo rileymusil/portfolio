@@ -180,7 +180,7 @@ export function ShareDialog({
       id: "video",
       label: "Reveal video",
       detail: canRecord
-        ? "Pieces land one by one. About 6 seconds."
+        ? "Pieces land one by one, in under 10 seconds."
         : "This browser can't record video.",
       icon: Clapperboard,
       disabled: !canRecord,
@@ -243,6 +243,13 @@ export function ShareDialog({
           </button>
         ))}
       </div>
+
+      {board.format !== "story" ? (
+        <p className="text-muted-foreground text-xs">
+          Tip: switch to the Phone board shape in the Board tab to fill the
+          whole Story.
+        </p>
+      ) : null}
 
       {failed ? (
         <p className="text-sm text-red-700">
