@@ -200,7 +200,7 @@ export function PhotosPanel({
               key={photo.id}
               type="button"
               onClick={() => onPick(photo)}
-              title={photo.credit}
+              title={photo.mine ? undefined : photo.credit}
               className="group bg-muted relative aspect-square overflow-hidden rounded"
             >
               <img
@@ -209,11 +209,6 @@ export function PhotosPanel({
                 loading="lazy"
                 className="size-full object-cover transition group-hover:scale-105"
               />
-              {photo.mine ? (
-                <span className="bg-primary/85 absolute inset-x-0 bottom-0 px-1 py-0.5 text-center text-[0.62rem] font-semibold text-white">
-                  Riley Musil
-                </span>
-              ) : null}
               {pickingId === photo.id ? (
                 <span className="absolute inset-0 flex items-center justify-center bg-black/40">
                   <Loader2
@@ -222,7 +217,9 @@ export function PhotosPanel({
                   />
                 </span>
               ) : null}
-              <span className="sr-only">Use photo by {photo.credit}</span>
+              <span className="sr-only">
+                {photo.mine ? "Use this photo" : `Use photo by ${photo.credit}`}
+              </span>
             </button>
           ))}
         </div>
@@ -252,7 +249,7 @@ export function PhotosPanel({
         </button>
       ) : null}
 
-      {source && results.length ? (
+      {source && results.length && !results.some((photo) => photo.mine) ? (
         <p className="text-muted-foreground text-[0.75rem]">
           Photos from {source}
         </p>
