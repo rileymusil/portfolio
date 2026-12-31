@@ -26,6 +26,7 @@ interface ShareDialogProps {
   onSave: (blob: Blob, name: string) => void;
   onNotice: (text: string) => void;
   onClose: () => void;
+  onSubmit?: () => void;
 }
 
 const PREVIEW_W = 216;
@@ -61,6 +62,7 @@ export function ShareDialog({
   onSave,
   onNotice,
   onClose,
+  onSubmit,
 }: ShareDialogProps) {
   const [kind, setKind] = useState<Kind>(() =>
     videoType() ? "video" : "photo",
@@ -245,6 +247,19 @@ export function ShareDialog({
       {failed ? (
         <p className="text-sm text-red-700">
           Couldn&apos;t make the previews. Try again.
+        </p>
+      ) : null}
+
+      {onSubmit && !recording ? (
+        <p className="text-sm">
+          Want it on rileymusil.com?{" "}
+          <button
+            type="button"
+            onClick={onSubmit}
+            className="text-primary font-semibold underline underline-offset-4"
+          >
+            Send it to Featured boards
+          </button>
         </p>
       ) : null}
 

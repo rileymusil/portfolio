@@ -286,30 +286,40 @@ export function StickersPanel({
           </button>
         ) : null}
       </div>
-      <div>
-        <Heading>Tap to add</Heading>
-        <div className="grid grid-cols-4 gap-1.5">
-          {STICKERS.map((sticker) => {
-            const shown = color ?? sticker.color;
-            return (
-              <button
-                key={sticker.id}
-                type="button"
-                onClick={() => onAdd(sticker.id, shown)}
-                title={sticker.label}
-                className="hover:bg-muted flex aspect-square items-center justify-center rounded-md border bg-[#f5f1e8] p-2 transition"
-              >
-                <img
-                  src={stickerSrc(sticker, shown)}
-                  alt=""
-                  className="max-h-full max-w-full"
-                />
-                <span className="sr-only">Add {sticker.label}</span>
-              </button>
-            );
-          })}
+      {(
+        [
+          ["New Year", STICKERS.filter((sticker) => !sticker.pack)],
+          [
+            "Camera gear",
+            STICKERS.filter((sticker) => sticker.pack === "gear"),
+          ],
+        ] as const
+      ).map(([title, group]) => (
+        <div key={title}>
+          <Heading>{title}</Heading>
+          <div className="grid grid-cols-4 gap-1.5">
+            {group.map((sticker) => {
+              const shown = color ?? sticker.color;
+              return (
+                <button
+                  key={sticker.id}
+                  type="button"
+                  onClick={() => onAdd(sticker.id, shown)}
+                  title={sticker.label}
+                  className="hover:bg-muted flex aspect-square items-center justify-center rounded-md border bg-[#f5f1e8] p-2 transition"
+                >
+                  <img
+                    src={stickerSrc(sticker, shown)}
+                    alt=""
+                    className="max-h-full max-w-full"
+                  />
+                  <span className="sr-only">Add {sticker.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      ))}
     </div>
   );
 }
