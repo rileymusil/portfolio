@@ -5,9 +5,11 @@ describe("mapHomeSlides", () => {
   it("leads with the Community Impact article, then the built-in slides", () => {
     expect(homeFallback.map((slide) => slide.tag)).toEqual([
       "In the News",
+      "New",
       "New Project",
       "Photography",
     ]);
+    expect(homeFallback[1]?.buttonHref).toBe("/vision-board/");
     expect(homeFallback[0]?.buttonLabel).toBe("Read the article");
     expect(mapHomeSlides(null)).toEqual(homeFallback);
   });

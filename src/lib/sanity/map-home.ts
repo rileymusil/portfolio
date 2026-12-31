@@ -13,6 +13,18 @@ function asString(value: unknown): string | null {
 /* Used until slides are added to the Homepage document in Sanity. */
 export const slidesFallback: HomeSlide[] = [
   {
+    tag: "New",
+    headline: "Create Your 2027 Vision Board",
+    text: "Cut out photos, add words and stickers, then share your board to your Story.",
+    buttonLabel: "Make yours",
+    buttonHref: "/vision-board/",
+    image: {
+      url: "/vision-board/carousel.jpg",
+      alt: "A 2027 vision board with cut-out photos, magazine letters and gold stickers",
+    },
+    focus: "50% 50%",
+  },
+  {
     tag: "New Project",
     headline: "About the ATM Midwifery Training Program",
     text: "A promo video I made for the Association of Texas Midwives.",
