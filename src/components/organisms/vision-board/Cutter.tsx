@@ -24,7 +24,7 @@ interface CutterProps {
 
 type Drag =
   | { kind: "move"; start: Point; box: Box }
-  | { kind: "corner"; corner: number; anchor: Point }
+  | { kind: "corner"; corner: number; anchor: Point; ratio: number }
   | { kind: "lasso" };
 
 const ICON_BOX: Box = { x: 2, y: 2, w: 20, h: 20 };
@@ -146,7 +146,7 @@ export function Cutter({ image, onCancel, onDone }: CutterProps) {
       x: corner === 0 || corner === 3 ? box.x + box.w : box.x,
       y: corner === 0 || corner === 1 ? box.y + box.h : box.y,
     };
-    drag.current = { kind: "corner", corner, anchor };
+    drag.current = { kind: "corner", corner, anchor, ratio: box.w / box.h };
   }
 
   function onMove(event: React.PointerEvent) {
@@ -170,8 +170,13 @@ export function Cutter({ image, onCancel, onDone }: CutterProps) {
     const min = Math.min(width, height) * 0.05;
     let w = Math.max(min, Math.abs(point.x - current.anchor.x));
     let h = Math.max(min, Math.abs(point.y - current.anchor.y));
+    /* Locked: the cut keeps the width-to-height it had when the drag began. */
     if (even) {
-      w = h = Math.max(w, h);
+      if (w / h > current.ratio) {
+        h = w / current.ratio;
+      } else {
+        w = h * current.ratio;
+      }
     }
     const left = point.x < current.anchor.x;
     const up = point.y < current.anchor.y;
@@ -387,7 +392,7 @@ export function Cutter({ image, onCancel, onDone }: CutterProps) {
               onChange={(event) => setEven(event.target.checked)}
               className="accent-primary size-4"
             />
-            Keep it even
+            Lock proportions
           </label>
         ) : null}
         {shape === "circle" ? (
