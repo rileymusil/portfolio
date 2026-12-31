@@ -28,6 +28,7 @@ import { withBasePath } from "@/lib/project-links";
 import { cn } from "@/lib/utils";
 import { loadImage, paintBackground } from "@/lib/vision-board/backgrounds";
 import { BOARD_FORMATS, type BoardFormat } from "@/lib/vision-board/config";
+import { switchFormat } from "@/lib/vision-board/layout";
 import { newId } from "@/lib/vision-board/random";
 import {
   canvasBlob,
@@ -717,24 +718,9 @@ export function VisionBoard() {
   }
 
   function changeFormat(next: BoardFormat) {
-    if (next === board.format) {
-      return;
+    if (next !== board.format) {
+      change((prev) => switchFormat(prev, next));
     }
-    const from = BOARD_FORMATS[board.format];
-    const to = BOARD_FORMATS[next];
-    const sx = to.width / from.width;
-    const sy = to.height / from.height;
-    const size = Math.min(sx, sy);
-    change((prev) => ({
-      ...prev,
-      format: next,
-      items: prev.items.map((item) => ({
-        ...item,
-        x: item.x * sx,
-        y: item.y * sy,
-        w: item.w * size,
-      })),
-    }));
   }
 
   async function onDownload() {

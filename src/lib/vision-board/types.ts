@@ -53,10 +53,20 @@ export interface TextItem extends ItemBase {
 
 export type BoardItem = PhotoItem | StickerItem | TextItem;
 
+export interface Placement {
+  x: number;
+  y: number;
+  w: number;
+  rotation: number;
+}
+
 export interface BoardState {
   format: BoardFormat;
   background: string;
   items: BoardItem[];
+  /* Where each piece sat in the other board shapes, by item id, so switching
+     shape and back returns everything to where it was. */
+  layouts?: Partial<Record<BoardFormat, Record<string, Placement>>>;
 }
 
 export interface SavedBoard {
