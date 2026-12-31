@@ -3,7 +3,8 @@
    private Drive folder. Only boards Riley moves into "Approved" are listed.
    With no URL set, the gallery and the submit option stay hidden. */
 export const GALLERY_URL = (
-  process.env.NEXT_PUBLIC_VISION_GALLERY_URL ?? ""
+  process.env.NEXT_PUBLIC_VISION_GALLERY_URL ||
+  "https://script.google.com/macros/s/AKfycbwyw9L7O7Gh85k9a8QDHw0AaQY-KZ2cIHx-2se_qhiNamf58YS53mofgBYoLBjMH3oM/exec"
 ).trim();
 
 export const SUBMIT_EVENT = "vision-board:submit";
