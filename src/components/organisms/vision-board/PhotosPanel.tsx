@@ -3,6 +3,10 @@
 import { ClipboardPaste, ImagePlus, Loader2, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
+  loadRileyPhotos,
+  matchRileyPhotos,
+} from "@/lib/vision-board/riley-photos";
+import {
   searchPhotos,
   type PhotoResult,
   type SearchPage,
@@ -17,6 +21,8 @@ interface PhotosPanelProps {
 
 const IDEAS = [
   "beach sunset",
+  "road trip",
+  "lake",
   "mountains",
   "paris",
   "gym",
@@ -51,13 +57,32 @@ export function PhotosPanel({
       return;
     }
     const controller = new AbortController();
-    searchPhotos(submitted, page, controller.signal)
-      .then((data) => {
+    /* Riley's own matching photos lead the first page. */
+    const mine =
+      page === 1
+        ? loadRileyPhotos().then((photos) =>
+            matchRileyPhotos(photos, submitted),
+          )
+        : Promise.resolve([]);
+    Promise.all([
+      searchPhotos(submitted, page, controller.signal).catch((err: unknown) => {
+        if ((err as Error).name === "AbortError") {
+          throw err;
+        }
+        return null;
+      }),
+      mine,
+    ])
+      .then(([data, own]) => {
+        if (!data && !own.length) {
+          throw new Error("Search failed");
+        }
+        const found = data?.results ?? [];
         setResults((list) =>
-          page === 1 ? data.results : [...list, ...data.results],
+          page === 1 ? [...own, ...found] : [...list, ...found],
         );
-        setHasMore(data.hasMore);
-        setSource(data.source);
+        setHasMore(data?.hasMore ?? false);
+        setSource(data?.source ?? null);
       })
       .catch((err: unknown) => {
         if ((err as Error).name !== "AbortError") {
@@ -184,6 +209,11 @@ export function PhotosPanel({
                 loading="lazy"
                 className="size-full object-cover transition group-hover:scale-105"
               />
+              {photo.mine ? (
+                <span className="bg-primary/85 absolute inset-x-0 bottom-0 px-1 py-0.5 text-center text-[0.62rem] font-semibold text-white">
+                  Riley Musil
+                </span>
+              ) : null}
               {pickingId === photo.id ? (
                 <span className="absolute inset-0 flex items-center justify-center bg-black/40">
                   <Loader2

@@ -11,6 +11,8 @@ export interface PhotoResult {
   height: number;
   credit: string;
   link: string;
+  /* One of Riley's own photos. */
+  mine?: boolean;
 }
 
 export interface SearchPage {
@@ -46,7 +48,9 @@ export function mapPixabay(
     hasMore: page * perPage < (data.totalHits ?? 0),
     results: hits.map((hit) => ({
       id: `pixabay-${hit.id}`,
-      thumb: hit.webformatURL,
+      /* The small preview comes from Pixabay's CDN, which is meant for
+         showing search results; the bigger file is only fetched on pick. */
+      thumb: hit.previewURL || hit.webformatURL,
       full: hit.largeImageURL || hit.webformatURL,
       width: hit.imageWidth,
       height: hit.imageHeight,
