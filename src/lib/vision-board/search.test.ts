@@ -25,7 +25,7 @@ describe("mapPixabay", () => {
     expect(page.hasMore).toBe(true);
     expect(page.results[0]).toMatchObject({
       id: "pixabay-1",
-      thumb: "w",
+      thumb: "p",
       full: "l",
       credit: "sam on Pixabay",
     });
