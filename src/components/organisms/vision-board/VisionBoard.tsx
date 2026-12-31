@@ -8,6 +8,7 @@ import {
   Download,
   FlipHorizontal2,
   Image as ImageIcon,
+  Printer,
   Layers,
   LayoutGrid,
   Redo2,
@@ -30,6 +31,7 @@ import { cn } from "@/lib/utils";
 import { loadImage, paintBackground } from "@/lib/vision-board/backgrounds";
 import { BOARD_FORMATS, type BoardFormat } from "@/lib/vision-board/config";
 import { switchFormat } from "@/lib/vision-board/layout";
+import { buildCutoutPdf } from "@/lib/vision-board/print";
 import { newId } from "@/lib/vision-board/random";
 import {
   canvasBlob,
@@ -152,7 +154,9 @@ export function VisionBoard() {
   const [cutQueue, setCutQueue] = useState<HTMLImageElement[]>([]);
   const [pickingId, setPickingId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
-  const [working, setWorking] = useState<"" | "download" | "share">("");
+  const [working, setWorking] = useState<"" | "download" | "share" | "print">(
+    "",
+  );
   const [backgroundUrl, setBackgroundUrl] = useState("");
   const [families, setFamilies] = useState<FontFamilies | null>(null);
   const [savedTick, setSavedTick] = useState(0);
@@ -823,6 +827,25 @@ export function VisionBoard() {
     }
   }
 
+  async function onPrint() {
+    if (!board.items.length) {
+      setNotice("Add some photos, words or stickers first.");
+      return;
+    }
+    setWorking("print");
+    setSelected(null);
+    try {
+      download(await buildCutoutPdf(board), "vision-board-cutouts.pdf");
+      setNotice(
+        "Saved vision-board-cutouts.pdf. Print it at 100% (actual size), then cut along the gray lines.",
+      );
+    } catch {
+      setNotice("Something went wrong making the cutouts. Try again.");
+    } finally {
+      setWorking("");
+    }
+  }
+
   async function onShare() {
     if (!families) {
       return;
@@ -1029,21 +1052,52 @@ export function VisionBoard() {
           <div className="flex items-center gap-2">
             <button
               type="button"
+              onClick={() => void onPrint()}
+              disabled={Boolean(working)}
+              title="Print every piece on letter paper to cut out and make the board for real"
+              className="border-primary text-primary hover:bg-muted flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold whitespace-nowrap transition disabled:opacity-60"
+            >
+              <Printer className="size-4" aria-hidden="true" />
+              {working === "print" ? (
+                "Making..."
+              ) : (
+                <>
+                  <span className="sm:hidden">Print</span>
+                  <span className="hidden sm:inline">Print cutouts</span>
+                </>
+              )}
+            </button>
+            <button
+              type="button"
               onClick={() => void onDownload()}
               disabled={Boolean(working)}
-              className="border-primary text-primary hover:bg-muted flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition disabled:opacity-60"
+              className="border-primary text-primary hover:bg-muted flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold whitespace-nowrap transition disabled:opacity-60"
             >
               <Download className="size-4" aria-hidden="true" />
-              {working === "download" ? "Saving..." : "Download"}
+              {working === "download" ? (
+                "Saving..."
+              ) : (
+                <>
+                  <span className="sm:hidden">Save</span>
+                  <span className="hidden sm:inline">Download</span>
+                </>
+              )}
             </button>
             <button
               type="button"
               onClick={() => void onShare()}
               disabled={Boolean(working) || !families}
-              className="bg-primary flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
+              className="bg-primary flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap text-white transition hover:opacity-90 disabled:opacity-60"
             >
               <Share2 className="size-4" aria-hidden="true" />
-              {working === "share" ? "Making it..." : "Share to Story"}
+              {working === "share" ? (
+                "Making it..."
+              ) : (
+                <>
+                  <span className="sm:hidden">Story</span>
+                  <span className="hidden sm:inline">Share to Story</span>
+                </>
+              )}
             </button>
           </div>
         </div>
