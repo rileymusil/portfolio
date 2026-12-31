@@ -82,6 +82,44 @@ function encode(canvas: HTMLCanvasElement): string {
     : canvas.toDataURL("image/png");
 }
 
+/* An instant-photo frame: even white sides and top, a deep bottom strip with
+   a handwritten caption. */
+export async function renderPolaroid(
+  base: { src: string; width: number; height: number },
+  caption: string,
+  families: FontFamilies,
+): Promise<CutResult> {
+  const image = await loadImage(base.src);
+  const pad = Math.round(Math.max(base.width, base.height) * 0.06);
+  const bottom = Math.round(Math.max(base.width, base.height) * 0.22);
+  const canvas = document.createElement("canvas");
+  canvas.width = base.width + pad * 2;
+  canvas.height = base.height + pad + bottom;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#fbfaf6";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#1b1b1b";
+  ctx.fillRect(pad, pad, base.width, base.height);
+  ctx.drawImage(image, pad, pad, base.width, base.height);
+  ctx.strokeStyle = "rgba(0,0,0,0.08)";
+  ctx.lineWidth = Math.max(1, pad / 20);
+  ctx.strokeRect(pad, pad, base.width, base.height);
+  const text = caption.trim();
+  if (text) {
+    ctx.fillStyle = "#2a2a2a";
+    ctx.font = `700 ${Math.round(bottom * 0.45)}px ${families.caveat}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(
+      text,
+      canvas.width / 2,
+      base.height + pad + bottom * 0.52,
+      canvas.width - pad * 2,
+    );
+  }
+  return { src: encode(canvas), width: canvas.width, height: canvas.height };
+}
+
 export async function renderBoard(
   state: BoardState,
   options: { scale?: number; tag?: boolean; families?: FontFamilies } = {},
