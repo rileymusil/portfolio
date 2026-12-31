@@ -37,7 +37,6 @@ import {
   canvasBlob,
   renderBoard,
   renderPolaroid,
-  renderStory,
   renderThumbnail,
   type CutResult,
 } from "@/lib/vision-board/render";
@@ -69,6 +68,7 @@ import {
 } from "./Panels";
 import { Cutter } from "./Cutter";
 import { PhotosPanel } from "./PhotosPanel";
+import { ShareDialog } from "./ShareDialog";
 import { abril, bebas, caveat, marker, typewriter } from "./fonts";
 
 type NewItem = BoardItem extends infer T
@@ -154,9 +154,8 @@ export function VisionBoard() {
   const [cutQueue, setCutQueue] = useState<HTMLImageElement[]>([]);
   const [pickingId, setPickingId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
-  const [working, setWorking] = useState<"" | "download" | "share" | "print">(
-    "",
-  );
+  const [working, setWorking] = useState<"" | "download" | "print">("");
+  const [sharing, setSharing] = useState(false);
   const [backgroundUrl, setBackgroundUrl] = useState("");
   const [families, setFamilies] = useState<FontFamilies | null>(null);
   const [savedTick, setSavedTick] = useState(0);
@@ -846,41 +845,12 @@ export function VisionBoard() {
     }
   }
 
-  async function onShare() {
+  function onShare() {
     if (!families) {
       return;
     }
-    setWorking("share");
     setSelected(null);
-    try {
-      const boardCanvas = await renderBoard(board, { families });
-      const story = await renderStory(boardCanvas, families);
-      const blob = await canvasBlob(story);
-      const file = new File([blob], "my-2027-vision-board-story.png", {
-        type: "image/png",
-      });
-      if (navigator.canShare?.({ files: [file] })) {
-        try {
-          await navigator.share({
-            files: [file],
-            title: "My 2027 vision board",
-          });
-        } catch (err) {
-          if ((err as Error).name !== "AbortError") {
-            throw err;
-          }
-        }
-      } else {
-        download(blob, file.name);
-        setNotice(
-          "Saved a Story-sized image. On your phone, open Instagram, add to your Story, and pick it from your photos.",
-        );
-      }
-    } catch {
-      setNotice("Something went wrong making the Story image. Try again.");
-    } finally {
-      setWorking("");
-    }
+    setSharing(true);
   }
 
   function newBoard() {
@@ -1085,19 +1055,13 @@ export function VisionBoard() {
             </button>
             <button
               type="button"
-              onClick={() => void onShare()}
+              onClick={onShare}
               disabled={Boolean(working) || !families}
               className="bg-primary flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap text-white transition hover:opacity-90 disabled:opacity-60"
             >
               <Share2 className="size-4" aria-hidden="true" />
-              {working === "share" ? (
-                "Making it..."
-              ) : (
-                <>
-                  <span className="sm:hidden">Story</span>
-                  <span className="hidden sm:inline">Share to Story</span>
-                </>
-              )}
+              <span className="sm:hidden">Story</span>
+              <span className="hidden sm:inline">Share to Story</span>
             </button>
           </div>
         </div>
@@ -1389,6 +1353,29 @@ export function VisionBoard() {
               image={cutQueue[0]}
               onCancel={() => setCutQueue((queue) => queue.slice(1))}
               onDone={addCut}
+            />
+          ) : null}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={sharing} onOpenChange={setSharing}>
+        <DialogContent
+          overlayClassName="z-[1200]"
+          className="z-[1201] max-h-[96dvh] w-[calc(100vw-1.5rem)] max-w-xl grid-cols-[minmax(0,1fr)] overflow-y-auto p-4 sm:max-w-xl sm:p-6"
+        >
+          <DialogTitle className="font-serif text-xl">
+            Share to your Story
+          </DialogTitle>
+          <DialogDescription>
+            Pick a photo of your board or a short video of it coming together.
+          </DialogDescription>
+          {sharing && families ? (
+            <ShareDialog
+              board={board}
+              families={families}
+              onSave={download}
+              onNotice={setNotice}
+              onClose={() => setSharing(false)}
             />
           ) : null}
         </DialogContent>
