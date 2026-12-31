@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 interface CutterProps {
   image: HTMLImageElement;
   onCancel: () => void;
-  onDone: (result: CutResult) => void;
+  onDone: (result: CutResult, polaroid: { caption: string } | null) => void;
 }
 
 type Drag =
@@ -61,6 +61,8 @@ export function Cutter({ image, onCancel, onDone }: CutterProps) {
   const [points, setPoints] = useState<Point[]>([]);
   const [even, setEven] = useState(false);
   const [edge, setEdge] = useState(true);
+  const [polaroid, setPolaroid] = useState(false);
+  const [caption, setCaption] = useState("");
   const [seed, setSeed] = useState(() => newSeed());
   const [busy, setBusy] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
@@ -215,8 +217,9 @@ export function Cutter({ image, onCancel, onDone }: CutterProps) {
             box: shape === "lasso" ? lassoBox : box,
             points,
             seed,
-            edge,
+            edge: edge && !polaroid,
           }),
+          polaroid ? { caption } : null,
         );
       } finally {
         setBusy(false);
@@ -231,8 +234,9 @@ export function Cutter({ image, onCancel, onDone }: CutterProps) {
         cutImage(image, {
           shape: "rect",
           box: { x: 0, y: 0, w: width, h: height },
-          edge,
+          edge: edge && !polaroid,
         }),
+        polaroid ? { caption } : null,
       );
       setBusy(false);
     }, 30);
@@ -348,12 +352,33 @@ export function Cutter({ image, onCancel, onDone }: CutterProps) {
         <label className="flex items-center gap-2">
           <input
             type="checkbox"
-            checked={edge}
-            onChange={(event) => setEdge(event.target.checked)}
+            checked={polaroid}
+            onChange={(event) => setPolaroid(event.target.checked)}
             className="accent-primary size-4"
           />
-          White paper edge
+          Polaroid frame
         </label>
+        {polaroid ? (
+          <input
+            type="text"
+            value={caption}
+            maxLength={40}
+            onChange={(event) => setCaption(event.target.value)}
+            placeholder="Caption (optional)"
+            aria-label="Polaroid caption"
+            className="border-input focus:border-primary min-w-0 flex-1 basis-40 rounded-md border px-3 py-1.5 text-[16px] outline-none md:text-sm"
+          />
+        ) : (
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={edge}
+              onChange={(event) => setEdge(event.target.checked)}
+              className="accent-primary size-4"
+            />
+            White paper edge
+          </label>
+        )}
         {shape !== "lasso" && shape !== "circle" ? (
           <label className="flex items-center gap-2">
             <input

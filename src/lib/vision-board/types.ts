@@ -37,8 +37,18 @@ interface ItemBase {
   shadow: boolean;
 }
 
+export interface PolaroidFrame {
+  caption: string;
+  /* The cut photo without its frame, so the frame can be removed or
+     recaptioned later. */
+  base: string;
+  baseWidth: number;
+  baseHeight: number;
+}
+
 export interface PhotoItem extends ItemBase {
   kind: "photo";
+  frame?: PolaroidFrame;
 }
 
 export interface StickerItem extends ItemBase {

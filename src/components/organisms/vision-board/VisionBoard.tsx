@@ -2,6 +2,7 @@
 
 import {
   ArrowDownToLine,
+  Frame,
   BringToFront,
   Copy,
   Download,
@@ -33,6 +34,7 @@ import { newId } from "@/lib/vision-board/random";
 import {
   canvasBlob,
   renderBoard,
+  renderPolaroid,
   renderStory,
   renderThumbnail,
   type CutResult,
@@ -54,6 +56,7 @@ import {
   itemHeight,
   type BoardItem,
   type BoardState,
+  type PhotoItem,
   type TextSpec,
 } from "@/lib/vision-board/types";
 import {
@@ -365,19 +368,100 @@ export function VisionBoard() {
     setSelected(full.id);
   }
 
-  function addCut(result: CutResult) {
+  async function addCut(
+    result: CutResult,
+    polaroid: { caption: string } | null,
+  ) {
+    setCutQueue((queue) => queue.slice(1));
+    let piece = result;
+    let frame: PhotoItem["frame"];
+    if (polaroid && families) {
+      piece = await renderPolaroid(result, polaroid.caption, families);
+      frame = {
+        caption: polaroid.caption,
+        base: result.src,
+        baseWidth: result.width,
+        baseHeight: result.height,
+      };
+    }
     const base = Math.min(format.width, format.height) * 0.42;
-    const aspect = result.width / result.height;
+    const aspect = piece.width / piece.height;
     const w = aspect >= 1 ? base : base * aspect;
     addItem({
       kind: "photo",
-      src: result.src,
-      naturalWidth: result.width,
-      naturalHeight: result.height,
+      src: piece.src,
+      naturalWidth: piece.width,
+      naturalHeight: piece.height,
       w,
       shadow: true,
+      frame,
     });
-    setCutQueue((queue) => queue.slice(1));
+  }
+
+  /* Adds, recaptions or (with null) removes a Polaroid frame, keeping the
+     photo itself the same size on the board. */
+  const frameJob = useRef(0);
+  async function setFrame(
+    id: string,
+    caption: string | null,
+    remember: boolean,
+  ) {
+    const item = boardRef.current.items.find((i) => i.id === id);
+    if (!item || item.kind !== "photo" || !families) {
+      return;
+    }
+    const job = ++frameJob.current;
+    const base = item.frame
+      ? {
+          src: item.frame.base,
+          width: item.frame.baseWidth,
+          height: item.frame.baseHeight,
+        }
+      : { src: item.src, width: item.naturalWidth, height: item.naturalHeight };
+    /* Frame pixels match photo pixels, so one scale fits both. */
+    const scale = item.w / item.naturalWidth;
+    if (caption === null) {
+      updateItem(
+        id,
+        (current) =>
+          current.kind === "photo"
+            ? {
+                ...current,
+                src: base.src,
+                naturalWidth: base.width,
+                naturalHeight: base.height,
+                w: base.width * scale,
+                frame: undefined,
+              }
+            : current,
+        remember,
+      );
+      return;
+    }
+    const framed = await renderPolaroid(base, caption, families);
+    if (job !== frameJob.current) {
+      return;
+    }
+    updateItem(
+      id,
+      (current) =>
+        current.kind === "photo"
+          ? {
+              ...current,
+              src: framed.src,
+              naturalWidth: framed.width,
+              naturalHeight: framed.height,
+              w: framed.width * scale,
+              frame: {
+                caption,
+                base: base.src,
+                baseWidth: base.width,
+                baseHeight: base.height,
+              },
+            }
+          : current,
+      remember,
+    );
   }
 
   function addSticker(id: string, color: string) {
@@ -1030,6 +1114,39 @@ export function VisionBoard() {
                 <ArrowDownToLine className="size-4" aria-hidden="true" />
                 <span className="hidden sm:inline">Shadow</span>
               </button>
+              {selectedItem.kind === "photo" ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    void setFrame(
+                      selectedItem.id,
+                      selectedItem.frame ? null : "",
+                      true,
+                    )
+                  }
+                  className={cn(toolButton, selectedItem.frame && "bg-muted")}
+                  title="Polaroid frame"
+                  aria-pressed={Boolean(selectedItem.frame)}
+                >
+                  <Frame className="size-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">Polaroid</span>
+                </button>
+              ) : null}
+              {selectedItem.kind === "photo" && selectedItem.frame ? (
+                <input
+                  key={selectedItem.id}
+                  type="text"
+                  defaultValue={selectedItem.frame.caption}
+                  maxLength={40}
+                  placeholder="Caption"
+                  aria-label="Polaroid caption"
+                  onFocus={record}
+                  onChange={(event) =>
+                    void setFrame(selectedItem.id, event.target.value, false)
+                  }
+                  className="border-input focus:border-primary w-32 min-w-0 rounded-md border px-2 py-1.5 text-[16px] outline-none sm:w-40 md:text-sm"
+                />
+              ) : null}
               {selectedItem.kind !== "photo" ? (
                 <button
                   type="button"
