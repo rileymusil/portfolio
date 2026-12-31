@@ -1,6 +1,11 @@
 "use client";
 
-import { Clapperboard, Image as ImageIcon, Share2 } from "lucide-react";
+import {
+  Clapperboard,
+  Download,
+  Image as ImageIcon,
+  Share2,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { STORY_SIZE } from "@/lib/vision-board/config";
@@ -34,24 +39,24 @@ const PREVIEW_H = Math.round(
   (PREVIEW_W * STORY_SIZE.height) / STORY_SIZE.width,
 );
 
-async function shareOrSave(
-  blob: Blob,
-  name: string,
-  onSave: (blob: Blob, name: string) => void,
-): Promise<boolean> {
-  const file = new File([blob], name, { type: blob.type });
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: "My 2027 vision board" });
-    } catch (err) {
-      if ((err as Error).name !== "AbortError") {
-        throw err;
-      }
-    }
-    return true;
+interface Ready {
+  blob: Blob;
+  url: string;
+  name: string;
+  ext: string;
+  kind: Kind;
+}
+
+function fileFor(ready: Ready) {
+  return new File([ready.blob], ready.name, { type: ready.blob.type });
+}
+
+function canShareFile(file: File): boolean {
+  try {
+    return Boolean(navigator.canShare?.({ files: [file] }));
+  } catch {
+    return false;
   }
-  onSave(blob, name);
-  return false;
 }
 
 /* Pick a Story photo or a reveal video. Both previews are made from the
@@ -71,6 +76,15 @@ export function ShareDialog({
   const [reveal, setReveal] = useState<Reveal | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState<Ready | null>(null);
+  const [shareError, setShareError] = useState("");
+
+  useEffect(
+    () => () => {
+      if (ready) URL.revokeObjectURL(ready.url);
+    },
+    [ready],
+  );
   const [canRecord] = useState(() => videoType() !== null);
   const preview = useRef<HTMLCanvasElement>(null);
   const photoPreview = useRef<HTMLCanvasElement>(null);
@@ -124,42 +138,67 @@ export function ShareDialog({
       .drawImage(story, 0, 0, canvas.width, canvas.height);
   }, [story]);
 
+  /* Makes the file first. Sharing happens on a second tap, because phones
+     only allow the share sheet right after a tap, and making the file
+     (above all the video) takes longer than that window. */
   async function go() {
     try {
+      let blob: Blob;
+      let name: string;
+      let ext: string;
       if (kind === "photo") {
         if (!story) return;
-        const shared = await shareOrSave(
-          await canvasBlob(story),
-          "my-2027-vision-board-story.png",
-          onSave,
+        blob = await canvasBlob(story);
+        ext = "png";
+        name = "my-2027-vision-board-story.png";
+      } else {
+        if (!reveal) return;
+        setProgress(0);
+        const recorded = await recordReveal(reveal, setProgress);
+        blob = recorded.blob;
+        ext = recorded.ext;
+        name = `my-2027-vision-board.${ext}`;
+        setProgress(null);
+      }
+      const next = { blob, name, ext, kind, url: URL.createObjectURL(blob) };
+      const touch = window.matchMedia("(pointer: coarse)").matches;
+      if (!touch && !canShareFile(fileFor(next))) {
+        /* A computer: just save it, like before. */
+        onSave(blob, name);
+        URL.revokeObjectURL(next.url);
+        onNotice(
+          kind === "photo"
+            ? "Saved a Story-sized image. On your phone, open Instagram, add to your Story, and pick it from your photos."
+            : ext === "mp4"
+              ? "Saved your reveal video. Post it to your Story or Reels from your photos."
+              : "Saved your reveal video as WebM, which Instagram may not take. For an MP4, make it in Chrome, Edge or Safari.",
         );
-        if (!shared) {
-          onNotice(
-            "Saved a Story-sized image. On your phone, open Instagram, add to your Story, and pick it from your photos.",
-          );
-        }
         onClose();
         return;
       }
-      if (!reveal) return;
-      setProgress(0);
-      const { blob, ext } = await recordReveal(reveal, setProgress);
-      const shared = await shareOrSave(
-        blob,
-        `my-2027-vision-board.${ext}`,
-        onSave,
-      );
-      if (!shared) {
-        onNotice(
-          ext === "mp4"
-            ? "Saved your reveal video. Post it to your Story or Reels from your photos."
-            : "Saved your reveal video as WebM, which Instagram may not take. For an MP4, make it in Chrome, Edge or Safari.",
-        );
-      }
-      onClose();
+      setShareError("");
+      setReady(next);
     } catch {
       setProgress(null);
       onNotice("Something went wrong making that. Try again.");
+    }
+  }
+
+  async function share() {
+    if (!ready) return;
+    setShareError("");
+    try {
+      await navigator.share({
+        files: [fileFor(ready)],
+        title: "My 2027 vision board",
+      });
+      onClose();
+    } catch (err) {
+      if ((err as Error).name !== "AbortError") {
+        setShareError(
+          "This browser wouldn't open the share menu. Use Save instead, then post it from your photos.",
+        );
+      }
     }
   }
 
@@ -188,7 +227,83 @@ export function ShareDialog({
   ];
 
   const recording = progress !== null;
-  const ready = kind === "photo" ? Boolean(story) : Boolean(reveal);
+
+  if (ready) {
+    const shareable = canShareFile(fileFor(ready));
+    return (
+      <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex justify-center rounded-md bg-[#0f1b2d] p-2">
+          {ready.kind === "photo" ? (
+            <img
+              src={ready.url}
+              alt="Your Story, ready to post"
+              className="max-h-[38dvh] max-w-full rounded"
+            />
+          ) : (
+            <video
+              src={ready.url}
+              controls
+              autoPlay
+              muted
+              loop
+              playsInline
+              className="max-h-[38dvh] max-w-full rounded"
+            />
+          )}
+        </div>
+        <div className="text-sm">
+          <p className="font-semibold">To post it to your Story:</p>
+          <ol className="text-muted-foreground mt-1 list-decimal space-y-1 pl-5">
+            <li>
+              {shareable
+                ? `Tap Share, then pick ${ready.kind === "photo" ? "Save Image" : "Save Video"} to put it in your photos.`
+                : ready.kind === "photo"
+                  ? "Press and hold the picture and pick Save to Photos, or tap Save."
+                  : "Tap Save, then save it to your photos."}
+            </li>
+            <li>
+              Open Instagram or Facebook, start a new Story, and pick it from
+              your photos.
+            </li>
+          </ol>
+          {shareable ? (
+            <p className="text-muted-foreground mt-2">
+              The Share menu can also send it straight to a post or a message.
+            </p>
+          ) : null}
+        </div>
+        {shareError ? (
+          <p className="text-sm text-red-700">{shareError}</p>
+        ) : null}
+        <div className="flex flex-wrap justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => onSave(ready.blob, ready.name)}
+            className={cn(
+              "flex items-center gap-2 rounded-full px-5 py-2.5 font-semibold whitespace-nowrap",
+              shareable
+                ? "border-primary text-primary hover:bg-muted border"
+                : "bg-primary text-white hover:opacity-90",
+            )}
+          >
+            <Download className="size-4" aria-hidden="true" />
+            Save
+          </button>
+          {shareable ? (
+            <button
+              type="button"
+              onClick={() => void share()}
+              className="bg-primary flex items-center gap-2 rounded-full px-6 py-2.5 font-semibold whitespace-nowrap text-white transition hover:opacity-90"
+            >
+              <Share2 className="size-4" aria-hidden="true" />
+              Share
+            </button>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+  const prepared = kind === "photo" ? Boolean(story) : Boolean(reveal);
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
@@ -287,7 +402,7 @@ export function ShareDialog({
         <button
           type="button"
           onClick={() => void go()}
-          disabled={!ready || recording}
+          disabled={!prepared || recording}
           className="bg-primary flex items-center gap-2 rounded-full px-6 py-2.5 font-semibold whitespace-nowrap text-white transition hover:opacity-90 disabled:opacity-50"
         >
           <Share2 className="size-4" aria-hidden="true" />
