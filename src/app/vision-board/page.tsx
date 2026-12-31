@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageBanner } from "@/components/organisms/PageBanner";
+import { FeaturedBoards } from "@/components/organisms/vision-board/FeaturedBoards";
 import { VisionBoard } from "@/components/organisms/vision-board/VisionBoard";
 import { MarketingLayout } from "@/components/templates/MarketingLayout";
 import { pageMetadata } from "@/lib/metadata";
@@ -23,6 +24,7 @@ export default function VisionBoardPage() {
       />
       <div className="bg-[#f5f1e8] px-3 py-6 sm:px-5 md:py-10">
         <VisionBoard />
+        <FeaturedBoards />
       </div>
     </MarketingLayout>
   );

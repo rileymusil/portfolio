@@ -30,6 +30,7 @@ import { withBasePath } from "@/lib/project-links";
 import { cn } from "@/lib/utils";
 import { loadImage, paintBackground } from "@/lib/vision-board/backgrounds";
 import { BOARD_FORMATS, type BoardFormat } from "@/lib/vision-board/config";
+import { SUBMIT_EVENT, galleryEnabled } from "@/lib/vision-board/gallery";
 import { switchFormat } from "@/lib/vision-board/layout";
 import { buildCutoutPdf } from "@/lib/vision-board/print";
 import { newId } from "@/lib/vision-board/random";
@@ -69,6 +70,7 @@ import {
 import { Cutter } from "./Cutter";
 import { PhotosPanel } from "./PhotosPanel";
 import { ShareDialog } from "./ShareDialog";
+import { SubmitBoard } from "./SubmitBoard";
 import { abril, bebas, caveat, marker, typewriter } from "./fonts";
 
 type NewItem = BoardItem extends infer T
@@ -156,6 +158,16 @@ export function VisionBoard() {
   const [notice, setNotice] = useState("");
   const [working, setWorking] = useState<"" | "download" | "print">("");
   const [sharing, setSharing] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    const open = () => {
+      setSelected(null);
+      setSubmitting(true);
+    };
+    window.addEventListener(SUBMIT_EVENT, open);
+    return () => window.removeEventListener(SUBMIT_EVENT, open);
+  }, []);
   const [backgroundUrl, setBackgroundUrl] = useState("");
   const [families, setFamilies] = useState<FontFamilies | null>(null);
   const [savedTick, setSavedTick] = useState(0);
@@ -1376,6 +1388,35 @@ export function VisionBoard() {
               onSave={download}
               onNotice={setNotice}
               onClose={() => setSharing(false)}
+              onSubmit={
+                galleryEnabled()
+                  ? () => {
+                      setSharing(false);
+                      setSubmitting(true);
+                    }
+                  : undefined
+              }
+            />
+          ) : null}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={submitting} onOpenChange={setSubmitting}>
+        <DialogContent
+          overlayClassName="z-[1200]"
+          className="z-[1201] max-h-[96dvh] w-[calc(100vw-1.5rem)] max-w-lg grid-cols-[minmax(0,1fr)] overflow-y-auto p-4 sm:max-w-lg sm:p-6"
+        >
+          <DialogTitle className="font-serif text-xl">
+            Send your board to Featured boards
+          </DialogTitle>
+          <DialogDescription>
+            Riley picks a few boards to show on this page.
+          </DialogDescription>
+          {submitting && families ? (
+            <SubmitBoard
+              board={board}
+              families={families}
+              onClose={() => setSubmitting(false)}
             />
           ) : null}
         </DialogContent>

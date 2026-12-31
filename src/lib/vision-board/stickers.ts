@@ -9,6 +9,8 @@ export interface StickerDef {
   /* Default color; stickers without "{c}" in their art keep their own. */
   color: string;
   svg: string;
+  /* Which group it shows under in the Stickers tab. */
+  pack?: "gear";
 }
 
 const GOLD = "#d4a83a";
@@ -220,6 +222,111 @@ export const STICKERS: StickerDef[] = [
     svg: `<path d="M42 2 L6 62 H32 L24 108 L64 42 H38 Z" fill="{c}" stroke="#1c2a3a" stroke-width="3" stroke-linejoin="round"/>`,
   },
 ];
+
+/* Camera gear pack, for a photographer's site. Line art in navy with the
+   picked color as the accent. */
+const INK = "#0f1b2d";
+const perforations = (y: number, count: number, step: number, x0: number) =>
+  Array.from(
+    { length: count },
+    (_, i) =>
+      `<rect x="${x0 + i * step}" y="${y}" width="${step * 0.5}" height="7" rx="1.5" fill="#f5f1e8"/>`,
+  ).join("");
+
+const GEAR: StickerDef[] = [
+  {
+    id: "camera",
+    label: "Camera",
+    width: 150,
+    height: 110,
+    color: GOLD,
+    pack: "gear",
+    svg: `<path d="M52 20 L60 8 H90 L98 20 Z" fill="${INK}"/><rect x="6" y="20" width="138" height="84" rx="14" fill="${INK}"/><rect x="6" y="40" width="138" height="12" fill="{c}"/><circle cx="75" cy="62" r="34" fill="#f5f1e8"/><circle cx="75" cy="62" r="27" fill="${INK}"/><circle cx="75" cy="62" r="17" fill="#2b4a6f"/><circle cx="68" cy="55" r="6" fill="#fff" fill-opacity=".7"/><rect x="18" y="10" width="20" height="10" rx="3" fill="${INK}"/><circle cx="124" cy="31" r="5" fill="{c}"/>`,
+  },
+  {
+    id: "film-camera",
+    label: "Film camera",
+    width: 160,
+    height: 100,
+    color: "#c0c6cc",
+    pack: "gear",
+    svg: `<rect x="4" y="14" width="152" height="80" rx="10" fill="${INK}"/><rect x="4" y="14" width="152" height="24" rx="10" fill="{c}"/><rect x="4" y="30" width="152" height="8" fill="{c}"/><rect x="18" y="4" width="22" height="12" rx="3" fill="${INK}"/><rect x="112" y="20" width="30" height="13" rx="3" fill="#cfe3f5" stroke="${INK}" stroke-width="3"/><circle cx="80" cy="62" r="28" fill="#f5f1e8"/><circle cx="80" cy="62" r="21" fill="${INK}"/><circle cx="80" cy="62" r="12" fill="#2b4a6f"/><circle cx="75" cy="57" r="4" fill="#fff" fill-opacity=".7"/><circle cx="130" cy="64" r="6" fill="{c}"/>`,
+  },
+  {
+    id: "instant-camera",
+    label: "Instant camera",
+    width: 120,
+    height: 120,
+    color: "#e0435a",
+    pack: "gear",
+    svg: `<rect x="6" y="6" width="108" height="108" rx="16" fill="#f5f1e8" stroke="${INK}" stroke-width="5"/><rect x="6" y="84" width="108" height="10" fill="{c}"/><circle cx="60" cy="50" r="27" fill="${INK}"/><circle cx="60" cy="50" r="17" fill="#2b4a6f"/><circle cx="54" cy="44" r="5" fill="#fff" fill-opacity=".7"/><rect x="18" y="18" width="20" height="14" rx="3" fill="${INK}"/><circle cx="96" cy="24" r="6" fill="{c}"/><rect x="30" y="100" width="60" height="5" rx="2" fill="${INK}"/>`,
+  },
+  {
+    id: "film-strip",
+    label: "Film strip",
+    width: 210,
+    height: 80,
+    color: "#f2b33d",
+    pack: "gear",
+    svg: `<rect x="0" y="0" width="210" height="80" rx="4" fill="${INK}"/>${perforations(5, 14, 15, 4)}${perforations(68, 14, 15, 4)}<rect x="8" y="18" width="58" height="44" rx="2" fill="{c}"/><rect x="76" y="18" width="58" height="44" rx="2" fill="{c}" fill-opacity=".75"/><rect x="144" y="18" width="58" height="44" rx="2" fill="{c}" fill-opacity=".5"/>`,
+  },
+  {
+    id: "film-roll",
+    label: "Film roll",
+    width: 110,
+    height: 120,
+    color: "#f2b33d",
+    pack: "gear",
+    svg: `<rect x="40" y="2" width="20" height="12" rx="2" fill="${INK}"/><rect x="14" y="12" width="72" height="100" rx="10" fill="{c}" stroke="${INK}" stroke-width="5"/><rect x="14" y="40" width="72" height="44" fill="${INK}"/><text x="50" y="70" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="{c}">400</text><path d="M86 52 H104 V100 H86" fill="#3a2a1a" stroke="${INK}" stroke-width="3"/>`,
+  },
+  {
+    id: "lens",
+    label: "Lens",
+    width: 110,
+    height: 110,
+    color: GOLD,
+    pack: "gear",
+    svg: `<circle cx="55" cy="55" r="51" fill="${INK}"/><circle cx="55" cy="55" r="43" fill="none" stroke="{c}" stroke-width="3"/><circle cx="55" cy="55" r="34" fill="#1d3352"/><circle cx="55" cy="55" r="22" fill="#2b4a6f"/><circle cx="55" cy="55" r="10" fill="#122236"/><path d="M38 34 A26 26 0 0 1 62 30" stroke="#fff" stroke-opacity=".6" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+  },
+  {
+    id: "aperture",
+    label: "Aperture",
+    width: 100,
+    height: 100,
+    color: GOLD,
+    pack: "gear",
+    svg: `<circle cx="50" cy="50" r="46" fill="#1d3352"/><polygon points="50.0,34.0 63.9,42.0 63.9,58.0 50.0,66.0 36.1,58.0 36.1,42.0" fill="{c}"/><line x1="50.0" y1="34.0" x2="6.9" y2="9.1" stroke="#f5f1e8" stroke-width="3"/><line x1="63.9" y1="42.0" x2="63.9" y2="-7.8" stroke="#f5f1e8" stroke-width="3"/><line x1="63.9" y1="58.0" x2="107.0" y2="33.1" stroke="#f5f1e8" stroke-width="3"/><line x1="50.0" y1="66.0" x2="93.1" y2="90.9" stroke="#f5f1e8" stroke-width="3"/><line x1="36.1" y1="58.0" x2="36.1" y2="107.8" stroke="#f5f1e8" stroke-width="3"/><line x1="36.1" y1="42.0" x2="-7.0" y2="66.9" stroke="#f5f1e8" stroke-width="3"/><circle cx="50" cy="50" r="45" fill="none" stroke="#0f1b2d" stroke-width="6"/>`,
+  },
+  {
+    id: "rec",
+    label: "Rec",
+    width: 200,
+    height: 120,
+    color: "#e0435a",
+    pack: "gear",
+    svg: `<g stroke="${INK}" stroke-opacity=".55" stroke-width="10" fill="none" stroke-linecap="round"><path d="M6 30 V6 H30 M170 6 H194 V30 M194 90 V114 H170 M30 114 H6 V90"/><path d="M100 52 V68 M92 60 H108" stroke-width="7"/></g><path d="M6 30 V6 H30 M170 6 H194 V30 M194 90 V114 H170 M30 114 H6 V90" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="34" cy="34" r="9" fill="{c}"/><text x="50" y="42" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#ffffff" stroke="${INK}" stroke-opacity=".55" stroke-width="4" paint-order="stroke">REC</text><path d="M100 52 V68 M92 60 H108" stroke="#ffffff" stroke-width="3"/>`,
+  },
+  {
+    id: "clapper",
+    label: "Clapperboard",
+    width: 120,
+    height: 110,
+    color: "#ffffff",
+    pack: "gear",
+    svg: `<g transform="rotate(-12 10 34)"><rect x="8" y="16" width="104" height="20" rx="3" fill="${INK}"/>${[0, 1, 2, 3].map((i) => `<path d="M${18 + i * 24} 16 L${30 + i * 24} 16 L${22 + i * 24} 36 L${10 + i * 24} 36 Z" fill="{c}"/>`).join("")}</g><rect x="8" y="40" width="104" height="64" rx="4" fill="${INK}"/><rect x="8" y="40" width="104" height="14" fill="#1d3352"/>${[0, 1, 2, 3].map((i) => `<path d="M${18 + i * 24} 40 L${30 + i * 24} 40 L${22 + i * 24} 54 L${10 + i * 24} 54 Z" fill="{c}"/>`).join("")}<path d="M18 68 H70 M18 82 H96 M18 94 H54" stroke="{c}" stroke-width="3" stroke-linecap="round"/>`,
+  },
+  {
+    id: "slide",
+    label: "Slide",
+    width: 110,
+    height: 110,
+    color: "#7cc4e8",
+    pack: "gear",
+    svg: `<rect x="4" y="4" width="102" height="102" rx="6" fill="#f5f1e8" stroke="${INK}" stroke-width="3"/><rect x="20" y="28" width="70" height="52" rx="3" fill="{c}"/><path d="M20 70 L40 52 L56 66 L68 56 L90 76 V80 H20 Z" fill="${INK}" fill-opacity=".55"/><circle cx="76" cy="42" r="6" fill="#fff" fill-opacity=".85"/><text x="55" y="99" font-family="Arial, sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="${INK}">2027</text>`,
+  },
+];
+
+STICKERS.push(...GEAR);
 
 export function stickerSvg(sticker: StickerDef, color: string): string {
   const body = sticker.svg.replaceAll("{c}", color);
