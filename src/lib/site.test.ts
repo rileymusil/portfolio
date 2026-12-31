@@ -19,6 +19,7 @@ describe("site content", () => {
       "/photography",
       "/about",
       "/contact",
+      "/vision-board",
     ]);
   });
 });

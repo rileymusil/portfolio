@@ -12,7 +12,7 @@ export function Logo({ className }: LogoProps) {
     <Link
       href="/"
       className={cn(
-        "flex items-center gap-2.5 text-foreground no-underline min-[681px]:gap-[15px]",
+        "text-foreground flex items-center gap-2.5 no-underline min-[681px]:gap-[15px]",
         className,
       )}
     >
@@ -21,11 +21,11 @@ export function Logo({ className }: LogoProps) {
         alt="Riley Musil Logo"
         width={800}
         height={800}
-        className="block size-[38px] object-contain min-[681px]:size-[50px]"
+        className="block size-[38px] object-contain min-[681px]:size-[50px] min-[681px]:max-[860px]:size-[40px]"
         priority
         unoptimized
       />
-      <span className="font-serif text-[1.05rem] leading-none font-bold tracking-[0.5px] min-[681px]:text-[1.4rem]">
+      <span className="font-serif text-[1.05rem] leading-none font-bold tracking-[0.5px] whitespace-nowrap min-[681px]:text-[1.4rem] min-[681px]:max-[960px]:text-[1.1rem] min-[681px]:max-[880px]:sr-only">
         {site.name}
       </span>
     </Link>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
+import { HeaderFireworks } from "@/components/atoms/HeaderFireworks";
 import { Logo } from "@/components/atoms/Logo";
 import { navLinks, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -11,6 +12,7 @@ import { cn } from "@/lib/utils";
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [celebrate, setCelebrate] = useState(false);
 
   useEffect(() => {
     setOpen(false);
@@ -18,6 +20,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-[100] flex items-center overflow-visible bg-white px-[5%] py-4 shadow-[0_2px_5px_rgba(0,0,0,0.05)] max-[680px]:relative">
+      <HeaderFireworks active={celebrate} />
       <Logo />
       <Link
         href="/search"
@@ -64,11 +67,11 @@ export function SiteHeader() {
       </button>
       <nav
         aria-label="Primary"
-        className="max-[680px]:absolute max-[680px]:top-full max-[680px]:right-0 max-[680px]:left-0 max-[680px]:z-[999] min-[681px]:ml-auto"
+        className="max-[680px]:absolute max-[680px]:top-full max-[680px]:right-0 max-[680px]:left-0 max-[680px]:z-[999] min-[681px]:ml-auto min-[681px]:pl-5"
       >
         <ul
           className={cn(
-            "m-0 flex list-none gap-8 p-0",
+            "m-0 flex list-none gap-8 p-0 min-[681px]:max-[1100px]:gap-4 min-[681px]:max-[860px]:gap-3",
             "max-[680px]:w-full max-[680px]:flex-col max-[680px]:gap-0 max-[680px]:bg-white max-[680px]:px-[5%] max-[680px]:py-2 max-[680px]:shadow-[0_4px_12px_rgba(0,0,0,0.1)]",
             open ? "max-[680px]:flex" : "max-[680px]:hidden",
           )}
@@ -81,11 +84,19 @@ export function SiteHeader() {
               <Link
                 href={link.href}
                 className={cn(
-                  "font-serif text-[0.9rem] tracking-[1px] text-[#333] uppercase no-underline transition hover:text-[#555]",
+                  "font-serif text-[0.9rem] tracking-[1px] whitespace-nowrap text-[#333] uppercase no-underline transition hover:text-[#555] min-[681px]:max-[900px]:text-[0.78rem] min-[681px]:max-[900px]:tracking-[0.5px] min-[681px]:max-[860px]:text-[0.7rem]",
                   "max-[680px]:block max-[680px]:py-3",
                   pathname.startsWith(link.href) && "text-primary",
                 )}
                 onClick={() => setOpen(false)}
+                {...(link.href === "/vision-board"
+                  ? {
+                      onMouseEnter: () => setCelebrate(true),
+                      onMouseLeave: () => setCelebrate(false),
+                      onFocus: () => setCelebrate(true),
+                      onBlur: () => setCelebrate(false),
+                    }
+                  : {})}
               >
                 {link.label}
               </Link>
@@ -95,7 +106,7 @@ export function SiteHeader() {
             <a
               href={site.bookNowUrl}
               className={cn(
-                "font-serif text-[0.9rem] tracking-[1px] text-[#333] uppercase no-underline transition hover:text-[#555]",
+                "font-serif text-[0.9rem] tracking-[1px] whitespace-nowrap text-[#333] uppercase no-underline transition hover:text-[#555] min-[681px]:max-[900px]:text-[0.78rem] min-[681px]:max-[900px]:tracking-[0.5px] min-[681px]:max-[860px]:text-[0.7rem]",
                 "max-[680px]:block max-[680px]:py-3",
               )}
               onClick={() => setOpen(false)}
