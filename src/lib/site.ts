@@ -45,4 +45,5 @@ export const navLinks: NavLinkItem[] = [
   { href: "/photography", label: "Photography" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
+  { href: "/vision-board", label: "Vision Board" },
 ];
