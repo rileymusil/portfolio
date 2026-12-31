@@ -52,6 +52,7 @@ export function HeaderFireworks({ active }: { active: boolean }) {
 
     const sparks: Spark[] = [];
     let nextBurst = 0;
+    let last = 0;
     running.current = true;
 
     function burst() {
@@ -61,7 +62,7 @@ export function HeaderFireworks({ active }: { active: boolean }) {
       const count = 28;
       for (let i = 0; i < count; i += 1) {
         const angle = (i / count) * Math.PI * 2;
-        const speed = 1.6 + Math.random() * 1.6;
+        const speed = 1 + Math.random() * 1.1;
         sparks.push({
           x,
           y,
@@ -74,18 +75,23 @@ export function HeaderFireworks({ active }: { active: boolean }) {
     }
 
     function tick(time: number) {
+      /* Steps are scaled to real time, so a 120 or 144 Hz screen doesn't
+         play it faster than a 60 Hz one. */
+      const step = last ? Math.min(3, (time - last) / (1000 / 60)) : 1;
+      last = time;
       if (activeRef.current && time >= nextBurst) {
         burst();
-        nextBurst = time + 260 + Math.random() * 260;
+        nextBurst = time + 650 + Math.random() * 450;
       }
       ctx!.clearRect(0, 0, width, height);
       for (let i = sparks.length - 1; i >= 0; i -= 1) {
         const spark = sparks[i];
-        spark.x += spark.vx;
-        spark.y += spark.vy;
-        spark.vx *= 0.96;
-        spark.vy = spark.vy * 0.96 + 0.05;
-        spark.life -= 0.016;
+        spark.x += spark.vx * step;
+        spark.y += spark.vy * step;
+        const drag = Math.pow(0.965, step);
+        spark.vx *= drag;
+        spark.vy = spark.vy * drag + 0.025 * step;
+        spark.life -= 0.0095 * step;
         if (spark.life <= 0) {
           sparks.splice(i, 1);
           continue;
