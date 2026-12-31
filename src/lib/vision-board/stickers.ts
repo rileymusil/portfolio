@@ -295,7 +295,7 @@ const GEAR: StickerDef[] = [
     height: 100,
     color: GOLD,
     pack: "gear",
-    svg: `<circle cx="50" cy="50" r="46" fill="#1d3352"/><polygon points="50.0,34.0 63.9,42.0 63.9,58.0 50.0,66.0 36.1,58.0 36.1,42.0" fill="{c}"/><line x1="50.0" y1="34.0" x2="6.9" y2="9.1" stroke="#f5f1e8" stroke-width="3"/><line x1="63.9" y1="42.0" x2="63.9" y2="-7.8" stroke="#f5f1e8" stroke-width="3"/><line x1="63.9" y1="58.0" x2="107.0" y2="33.1" stroke="#f5f1e8" stroke-width="3"/><line x1="50.0" y1="66.0" x2="93.1" y2="90.9" stroke="#f5f1e8" stroke-width="3"/><line x1="36.1" y1="58.0" x2="36.1" y2="107.8" stroke="#f5f1e8" stroke-width="3"/><line x1="36.1" y1="42.0" x2="-7.0" y2="66.9" stroke="#f5f1e8" stroke-width="3"/><circle cx="50" cy="50" r="45" fill="none" stroke="#0f1b2d" stroke-width="6"/>`,
+    svg: `<circle cx="50" cy="50" r="46" fill="#1d3352"/><polygon points="50.0,34.0 63.9,42.0 63.9,58.0 50.0,66.0 36.1,58.0 36.1,42.0" fill="{c}"/><clipPath id="aperture-lens"><circle cx="50" cy="50" r="42"/></clipPath><g clip-path="url(#aperture-lens)"><line x1="50.0" y1="34.0" x2="6.9" y2="9.1" stroke="#f5f1e8" stroke-width="3"/><line x1="63.9" y1="42.0" x2="63.9" y2="-7.8" stroke="#f5f1e8" stroke-width="3"/><line x1="63.9" y1="58.0" x2="107.0" y2="33.1" stroke="#f5f1e8" stroke-width="3"/><line x1="50.0" y1="66.0" x2="93.1" y2="90.9" stroke="#f5f1e8" stroke-width="3"/><line x1="36.1" y1="58.0" x2="36.1" y2="107.8" stroke="#f5f1e8" stroke-width="3"/><line x1="36.1" y1="42.0" x2="-7.0" y2="66.9" stroke="#f5f1e8" stroke-width="3"/></g><circle cx="50" cy="50" r="45" fill="none" stroke="#0f1b2d" stroke-width="6"/>`,
   },
   {
     id: "rec",
