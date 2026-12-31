@@ -295,7 +295,7 @@ export async function renderStory(
 
   /* Title, board and footer sit together in the middle, whatever the
      board's shape. */
-  const maxW = width - 140;
+  const maxW = width - 64;
   const scale = Math.min(maxW / board.width, 1300 / board.height);
   const w = board.width * scale;
   const h = board.height * scale;

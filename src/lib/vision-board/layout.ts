@@ -13,7 +13,9 @@ export function switchFormat(state: BoardState, next: BoardFormat): BoardState {
   const to = BOARD_FORMATS[next];
   const sx = to.width / from.width;
   const sy = to.height / from.height;
-  const size = Math.min(sx, sy);
+  /* Between "fits the narrow side" and "keeps the same area", so pieces
+     neither shrink to specks on a tall board nor pile on top of each other. */
+  const size = Math.sqrt(Math.min(sx, sy) * Math.sqrt(sx * sy));
 
   const current: Record<string, Placement> = {};
   for (const item of state.items) {

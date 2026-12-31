@@ -362,16 +362,52 @@ export function VisionBoard() {
 
   /* New pieces land near the middle, a little scattered so they don't stack
      exactly on top of each other. */
-  function place(): { x: number; y: number } {
-    const jitter = () => (Math.random() - 0.5) * 0.45;
-    return {
-      x: format.width * (0.5 + jitter()),
-      y: format.height * (0.5 + jitter()),
-    };
+  /* Drops a new piece in the emptiest part of the board, so pieces spread
+     out instead of piling up in the middle. */
+  function place(item: NewItem): { x: number; y: number } {
+    const w = item.w;
+    const h = (item.w * item.naturalHeight) / Math.max(1, item.naturalWidth);
+    const cols = 8;
+    const rows = Math.max(5, Math.round((cols * format.height) / format.width));
+    let best = { x: format.width / 2, y: format.height / 2 };
+    let bestScore = Infinity;
+    for (let r = 0; r < rows; r += 1) {
+      for (let c = 0; c < cols; c += 1) {
+        const x = Math.min(
+          format.width - w / 2,
+          Math.max(w / 2, (format.width * (c + 0.5)) / cols),
+        );
+        const y = Math.min(
+          format.height - h / 2,
+          Math.max(h / 2, (format.height * (r + 0.5)) / rows),
+        );
+        let overlap = 0;
+        for (const other of board.items) {
+          const oh = itemHeight(other);
+          const dx =
+            Math.min(x + w / 2, other.x + other.w / 2) -
+            Math.max(x - w / 2, other.x - other.w / 2);
+          const dy =
+            Math.min(y + h / 2, other.y + oh / 2) -
+            Math.max(y - h / 2, other.y - oh / 2);
+          if (dx > 0 && dy > 0) overlap += dx * dy;
+        }
+        /* A little randomness and a pull toward the middle break ties. */
+        const centre =
+          Math.hypot(x - format.width / 2, y - format.height / 2) /
+          Math.hypot(format.width, format.height);
+        const score = overlap + (centre * 0.15 + Math.random() * 0.05) * w * h;
+        if (score < bestScore) {
+          bestScore = score;
+          best = { x, y };
+        }
+      }
+    }
+    return best;
   }
 
   function addItem(item: NewItem) {
-    const at = place();
+    const at = place(item);
     const full = {
       ...item,
       ...at,

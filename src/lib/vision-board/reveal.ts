@@ -48,7 +48,7 @@ export async function prepareReveal(
     withBasePath,
   );
 
-  const maxW = width - 140;
+  const maxW = width - 64;
   const scale = Math.min(maxW / format.width, 1300 / format.height);
   const w = format.width * scale;
   const h = format.height * scale;
