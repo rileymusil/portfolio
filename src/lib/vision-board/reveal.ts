@@ -202,8 +202,97 @@ export async function prepareReveal(
   return { duration, draw };
 }
 
-/* Best format this browser can record. Instagram wants MP4. */
-export function videoType(): { mime: string; ext: string } | null {
+const AVC_CODECS = ["avc1.640028", "avc1.4d0028", "avc1.42002a"];
+
+async function pickAvc(): Promise<string | null> {
+  if (
+    typeof VideoEncoder === "undefined" ||
+    typeof VideoFrame === "undefined"
+  ) {
+    return null;
+  }
+  for (const codec of AVC_CODECS) {
+    try {
+      const { supported } = await VideoEncoder.isConfigSupported({
+        codec,
+        width: STORY_SIZE.width,
+        height: STORY_SIZE.height,
+        bitrate: 6_000_000,
+        framerate: REVEAL_FPS,
+      });
+      if (supported) return codec;
+    } catch {
+      // Try the next one.
+    }
+  }
+  return null;
+}
+
+/* Builds the MP4 frame by frame with WebCodecs. Every frame gets an exact
+   timestamp, so the file always has the full length, and it doesn't depend
+   on the phone keeping up in real time. */
+async function encodeReveal(
+  reveal: Reveal,
+  codec: string,
+  onProgress?: (fraction: number) => void,
+): Promise<Blob> {
+  const { Muxer, ArrayBufferTarget } = await import("mp4-muxer");
+  const { width, height } = STORY_SIZE;
+  const target = new ArrayBufferTarget();
+  const muxer = new Muxer({
+    target,
+    video: { codec: "avc", width, height, frameRate: REVEAL_FPS },
+    fastStart: "in-memory",
+  });
+  let failure: unknown = null;
+  const encoder = new VideoEncoder({
+    output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+    error: (err) => {
+      failure = err;
+    },
+  });
+  encoder.configure({
+    codec,
+    width,
+    height,
+    bitrate: 6_000_000,
+    framerate: REVEAL_FPS,
+  });
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d")!;
+  /* A short hold on the finished board at the end. */
+  const total = Math.ceil((reveal.duration + 0.5) * REVEAL_FPS);
+  const frameUs = 1_000_000 / REVEAL_FPS;
+  for (let i = 0; i < total; i += 1) {
+    if (failure) throw failure;
+    reveal.draw(ctx, Math.min(i / REVEAL_FPS, reveal.duration));
+    const frame = new VideoFrame(canvas, {
+      timestamp: Math.round(i * frameUs),
+      duration: Math.round(frameUs),
+    });
+    encoder.encode(frame, { keyFrame: i % (REVEAL_FPS * 2) === 0 });
+    frame.close();
+    onProgress?.(i / total);
+    /* Lets the encoder catch up and the page stay responsive. */
+    while (encoder.encodeQueueSize > 6) {
+      await new Promise((resolve) => setTimeout(resolve, 8));
+    }
+    if (i % 10 === 0) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+  }
+  await encoder.flush();
+  encoder.close();
+  if (failure) throw failure;
+  muxer.finalize();
+  onProgress?.(1);
+  return new Blob([target.buffer], { type: "video/mp4" });
+}
+
+/* Best format MediaRecorder can record. Instagram wants MP4. */
+function recorderType(): { mime: string; ext: string } | null {
   if (typeof MediaRecorder === "undefined") {
     return null;
   }
@@ -221,12 +310,40 @@ export function videoType(): { mime: string; ext: string } | null {
   return null;
 }
 
-/* Plays the reveal on a canvas in real time and records it. */
-export function recordReveal(
+/* True when this browser can make the video one way or another. */
+export function videoType(): boolean {
+  return (
+    (typeof VideoEncoder !== "undefined" &&
+      typeof VideoFrame !== "undefined") ||
+    recorderType() !== null
+  );
+}
+
+export async function recordReveal(
   reveal: Reveal,
   onProgress?: (fraction: number) => void,
 ): Promise<{ blob: Blob; ext: string }> {
-  const type = videoType();
+  const codec = await pickAvc();
+  if (codec) {
+    try {
+      return {
+        blob: await encodeReveal(reveal, codec, onProgress),
+        ext: "mp4",
+      };
+    } catch {
+      // Fall back to recording in real time below.
+    }
+  }
+  return recordLive(reveal, onProgress);
+}
+
+/* Plays the reveal on a canvas in real time and records it. Used only where
+   WebCodecs can't make an MP4. */
+function recordLive(
+  reveal: Reveal,
+  onProgress?: (fraction: number) => void,
+): Promise<{ blob: Blob; ext: string }> {
+  const type = recorderType();
   if (!type) {
     return Promise.reject(new Error("Video recording isn't supported here"));
   }
@@ -255,13 +372,15 @@ export function recordReveal(
         ext: type.ext,
       });
     };
-    recorder.start(250);
+    /* No timeslice: Safari writes a broken, too-short file when the
+       recording is split into pieces. */
+    recorder.start();
     const started = performance.now();
     const tick = () => {
       const time = (performance.now() - started) / 1000;
       reveal.draw(ctx, Math.min(time, reveal.duration));
       onProgress?.(Math.min(1, time / reveal.duration));
-      if (time < reveal.duration + 0.25) {
+      if (time < reveal.duration + 0.5) {
         requestAnimationFrame(tick);
       } else {
         recorder.stop();

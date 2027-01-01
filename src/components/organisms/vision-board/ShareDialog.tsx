@@ -85,7 +85,7 @@ export function ShareDialog({
     },
     [ready],
   );
-  const [canRecord] = useState(() => videoType() !== null);
+  const [canRecord] = useState(() => videoType());
   const preview = useRef<HTMLCanvasElement>(null);
   const photoPreview = useRef<HTMLCanvasElement>(null);
 
@@ -388,7 +388,7 @@ export function ShareDialog({
       <div className="flex flex-wrap items-center justify-end gap-2">
         {recording ? (
           <p className="text-muted-foreground mr-auto text-sm">
-            Recording, keep this tab open... {Math.round(progress * 100)}%
+            Making your video, keep this tab open... {Math.round(progress * 100)}%
           </p>
         ) : null}
         <button
