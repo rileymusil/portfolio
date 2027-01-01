@@ -119,11 +119,11 @@ function role(item: Omit<AboutExperienceItem, "links">): AboutExperienceItem {
 
 export const experience: AboutExperienceItem[] = [
   role({
-    dates: "July 2026 - Present",
+    dates: "July 2026 - Dec 2026",
     role: "Marketing Strategist",
     organization: "PolyTrackers",
     bullets: [
-      "I manage a variety of AI systems and workflows to provide marketing services for PolyTrackers.",
+      "I managed a variety of AI systems and workflows to provide marketing services for PolyTrackers.",
     ],
   }),
   role({
@@ -220,7 +220,6 @@ export const chaptersFallback: AboutChapter[] = [
 export const rightNowFallback: AboutRightNow = {
   text: "Along with The Kosmin Media Group, I'm also working as:",
   roles: [
-    "Marketing Strategist at PolyTrackers",
     "Media Director at Wellspring Birth Center",
     "On the communications team for STX Network Royal Rangers",
   ],
